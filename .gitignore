@@ -1,0 +1,53 @@
+# Local environments and generated development files
+.venv/
+.vscode/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.work/
+node_modules/
+*.tsbuildinfo
+/app/ui/dist/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Local settings and packages uploaded through the demo
+.env
+.env.*
+!.env.example
+/app/artifacts/runs/
+
+# Rebuildable corpus, large checkpoints, and preprocessing caches
+/dataset/*.parquet
+/dataset/data_URLs_raw.json
+/dataset/data_URLs_removed.json
+/dataset/data_URLs_clean.json
+/temp/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.joblib
+/checkpoints/
+/model/checkpoint-*/
+/result/evaluation/article_metadata.parquet
+
+# XeLaTeX build products. The published report is report/CO5087_Report.pdf.
+/report/source_latex/main.pdf
+/report/source_latex/*.aux
+/report/source_latex/*.bbl
+/report/source_latex/*.blg
+/report/source_latex/*.fdb_latexmk
+/report/source_latex/*.fls
+/report/source_latex/*.lof
+/report/source_latex/*.log
+/report/source_latex/*.lot
+/report/source_latex/*.out
+/report/source_latex/*.synctex*
+/report/source_latex/*.toc
+/report/source_latex/*.xdv

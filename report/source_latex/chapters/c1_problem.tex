@@ -1,0 +1,40 @@
+\chapter{Bài toán và thiết kế đánh giá}\label{chap:problem}
+\FloatBarrier
+\section{Bối cảnh và phát biểu bài toán}
+Tin tức trực tuyến được xuất bản liên tục và bao phủ nhiều lĩnh vực. Việc xác định chuyên mục giúp tổ chức nội dung, tìm kiếm và hỗ trợ biên tập. Với văn bản tiếng Việt, bài toán không chỉ là tìm một vài từ khóa: khoảng trắng thường phân cách âm tiết, bài báo có độ dài khác nhau và một nội dung có thể liên quan đồng thời đến nhiều chủ đề.
+
+Báo cáo xét việc dự đoán chuyên mục chính của một bài VietNamNet từ tiêu đề và nội dung. Nhãn tham chiếu là chuyên mục xuất bản theo cách tổ chức của tòa soạn. Đây là bài toán đa lớp đơn nhãn: mỗi bài được gán một trong các chuyên mục đã xác định. Chẳng hạn, một bài về sinh kế ở địa phương có thể nhắc tới chính sách, văn hóa và du lịch, nhưng nhãn dùng để đánh giá vẫn là một chuyên mục chính.
+
+Ký hiệu $x_i=(t_i,b_i)$ là tiêu đề và nội dung của bài $i$, $y_i\in\mathcal C$ là nhãn tham chiếu, với $\mathcal C$ gồm 20 chuyên mục. Tập dữ liệu có giám sát được viết dưới dạng
+\begin{equation}\mathcal D=\{(x_i,y_i)\}_{i=1}^{N},\end{equation}
+trong đó $N$ là số bài đủ điều kiện sử dụng. Với phương pháp $m$, $\phi_m$ chuyển văn bản thành biểu diễn số, $f_{\theta_m}$ tạo điểm cho các lớp và quy tắc argmax chọn lớp có điểm cao nhất:
+\begin{equation}
+z_i^{(m)}=f_{\theta_m}(\phi_m(x_i)),\qquad
+\hat y_i^{(m)}=\arg\max_{c\in\mathcal C}z_{i,c}^{(m)}.
+\end{equation}
+URL và thông tin chuyên mục trên trang bài được dùng để kiểm tra nguồn nhãn, không làm đặc trưng đầu vào cho bộ phân loại. Danh sách top-$k$ gồm các nhãn có điểm cao để người dùng xem xét, không có nghĩa một bài được coi là thuộc đồng thời tất cả các nhãn đó.
+
+Sai số trong báo cáo được hiểu là dự đoán không khớp chuyên mục tham chiếu. Với những bài giao thoa nội dung, điều này chưa đủ để kết luận mô hình hiểu sai toàn bộ ý nghĩa bài báo. Hệ thống cũng không kiểm chứng tính xác thực của tin và chưa có cơ chế đã được đánh giá để nhận diện chắc chắn mọi bài nằm ngoài các chuyên mục được hỗ trợ.
+
+\FloatBarrier
+\section{Mục tiêu nghiên cứu và phạm vi}
+Báo cáo lựa chọn SVM, Logistic Regression, BiLSTM và PhoBERT để khảo sát ba hướng biểu diễn văn bản: đặc trưng từ vựng, vector từ kết hợp xử lý chuỗi và biểu diễn ngữ cảnh từ mô hình tiền huấn luyện. Ba câu hỏi nghiên cứu là:
+\begin{enumerate}[label=\textbf{RQ\arabic*:},leftmargin=17mm]
+\item Trên cùng dữ liệu và hệ thống chuyên mục, chất lượng phân loại của bốn phương pháp khác nhau như thế nào?
+\item Khác biệt chất lượng có tương xứng với thời gian huấn luyện, bộ nhớ và chi phí suy luận của từng hướng tiếp cận không?
+\item Các phương pháp khác nhau thế nào ở chuyên mục ít mẫu hoặc có nội dung giao thoa?
+\end{enumerate}
+
+Quy trình nghiên cứu gồm chuẩn bị dữ liệu, xây dựng biểu diễn phù hợp từng phương pháp, huấn luyện và đánh giá. LSTM được triển khai bằng biến thể hai chiều BiLSTM, với các vector từ học từ dữ liệu của bài toán. PhoBERT sử dụng tham số ngôn ngữ đã được tiền huấn luyện rồi điều chỉnh cho nhiệm vụ phân loại. So sánh vì vậy phản ánh hiệu quả của các quy trình phân loại cụ thể, chưa tách riêng tác động của từng lựa chọn kiến trúc hay tiền xử lý.
+
+Phạm vi ứng dụng là hỗ trợ biên tập: đề xuất chuyên mục, hiển thị các nhãn ứng viên và lưu quyết định của người rà soát. Người dùng giữ vai trò xử lý những trường hợp khó; phản hồi không tự động làm thay đổi trọng số mô hình. Phần ứng dụng minh họa cách sử dụng kết quả NLP, còn chất lượng mô hình được xác định bằng đánh giá độc lập.
+
+\FloatBarrier
+\section{Nguyên tắc tổ chức dữ liệu và đánh giá}
+Dữ liệu được làm sạch trước khi chia thành tập huấn luyện (train), tập xác thực (validation) và tập kiểm tra (test). Tập huấn luyện dùng để học trọng số, từ vựng và các thống kê tạo đặc trưng. Tập xác thực dùng để lựa chọn cấu hình, bản lưu mô hình và tham số hiệu chỉnh. Tập kiểm tra chỉ dùng để đánh giá cuối sau khi các lựa chọn đã cố định. Bốn phương pháp sử dụng cùng các bài và nhãn trong từng tập để kết quả có thể đối chiếu trực tiếp.
+
+Macro-F1 được chọn làm tiêu chí chính vì mỗi chuyên mục đóng góp ngang nhau, giúp phản ánh chất lượng ở các lớp ít bài. Accuracy là tỷ lệ bài được dự đoán đúng trên toàn tập; Weighted-F1 tính trung bình F1 theo số bài của từng lớp. Kết quả theo lớp và ma trận nhầm lẫn giúp nhận ra các cặp chuyên mục khó phân biệt. Độ tin cậy của xác suất và thời gian tính toán được xem xét riêng, vì một phương pháp có F1 cao chưa nhất thiết có xác suất đáng tin cậy nhất hoặc chi phí thấp nhất.
+
+Để hạn chế rò rỉ dữ liệu, các bài trùng lặp được xử lý trước khi chia tập và các biến đổi cần học từ dữ liệu chỉ được xây dựng trên tập huấn luyện. Dùng lại tập xác thực cho nhiều quyết định có thể tạo phụ thuộc vào tập này; phép chia ngẫu nhiên cùng nguồn cũng chưa phản ánh đầy đủ tin đến sau hoặc nguồn báo khác. Những giới hạn đó được giữ khi diễn giải kết quả.
+
+Chương tiếp theo trình bày nghiên cứu liên quan và cơ sở lựa chọn các phương pháp. Quy tắc thu thập, làm sạch và tổ chức dữ liệu được trình bày ở chương dữ liệu; các chương sau mô tả kiến trúc, huấn luyện và kết quả thực nghiệm.
