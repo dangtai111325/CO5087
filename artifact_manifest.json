@@ -785,6 +785,12 @@
       "size": 127245,
       "sha256": "dc7e0ace002ff49b84e41be1abc8279f2de6e82de1041f8faf146588c62d6c8b",
       "role": "result"
+    },
+    {
+      "path": "report/source_latex/assets/compact/model_comparison_overview.png",
+      "size": 249507,
+      "sha256": "7dc57c240b53b23c1346976fc757db43c6799797740bfd7e8cfb189e8f086726",
+      "role": "report/source_latex/assets"
     }
   ]
 }

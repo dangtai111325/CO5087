@@ -14,7 +14,7 @@ Từ vựng và trọng số IDF được khớp duy nhất trên tập train r�
 Việc lặp tiêu đề giúp tăng tín hiệu phần mở đầu (dù tác động thực tế được điều tiết bởi phép logarit TF và chuẩn hóa $L_2$). Ưu điểm của biểu diễn này là bao phủ toàn bộ nội dung bài báo mà không phải cắt ngắn theo độ dài, đồng thời giữ được các cụm ngữ cảnh cục bộ ở mức bigram; bù lại, nó không mô hình hóa được trật tự cú pháp ở khoảng cách xa \citep{kowsari2019}.
 
 \subsection{Linear SVM và Logistic Regression}
-Bộ phân loại \texttt{LinearSVC} áp dụng điều chuẩn $L_2$, hàm mất mát squared hinge và chiến lược one-vs-rest (OvR) cho 20 lớp. Với bộ phân loại nhị phân của lớp $c$ và nhãn $y_{i,c}\in\{-1,+1\}$, mất mát trên mẫu $i$ là
+Bộ phân loại \texttt{LinearSVC} (triển khai trên thư viện \texttt{liblinear} \citep{fan2008}) áp dụng điều chuẩn $L_2$, hàm mất mát squared hinge và chiến lược one-vs-rest (OvR) cho 20 lớp. Với bộ phân loại nhị phân của lớp $c$ và nhãn $y_{i,c}\in\{-1,+1\}$, mất mát trên mẫu $i$ là
 \begin{equation}
 \ell_{i,c} = \bigl[\max(0,\, 1 - y_{i,c}(w_c^\top v_i + b_c))\bigr]^2.
 \end{equation}
@@ -69,7 +69,7 @@ Tại mỗi bước thời gian $t$, tế bào LSTM duy trì trạng thái ẩn 
 c_t = f_t \odot c_{t-1} + i_t \odot \widetilde{c}_t,\qquad
 h_t = o_t \odot \tanh(c_t),
 \end{equation}
-giúp mô hình chọn lọc thông tin cần lưu giữ hoặc loại bỏ dọc theo chuỗi văn bản \citep{kowsari2019}. Để tránh mạng hồi tiếp xử lý các vị trí đệm \texttt{PAD}, chuỗi đầu vào được nén theo độ dài thực (packed sequence) trước khi đưa qua hai nhánh LSTM xuôi và ngược độc lập.
+giúp mô hình chọn lọc thông tin cần lưu giữ hoặc loại bỏ dọc theo chuỗi văn bản \citep{hochreiter1997,kowsari2019}. Để tránh mạng hồi tiếp xử lý các vị trí đệm \texttt{PAD}, chuỗi đầu vào được nén theo độ dài thực (packed sequence) trước khi đưa qua hai nhánh LSTM xuôi và ngược độc lập.
 
 \subsection{Đầu phân loại và quy mô tham số}
 Mỗi từ được ánh xạ sang vector embedding 200 chiều, đi qua một tầng BiLSTM với trạng thái ẩn 128 chiều cho mỗi hướng. Sau khi hoàn tất phép quét hai chiều, trạng thái ẩn cuối cùng của hướng xuôi ($\overrightarrow{h}_{\mathrm{end}}$) và hướng ngược ($\overleftarrow{h}_{\mathrm{end}}$) được nối lại thành vector 256 chiều rồi đưa qua lớp dropout và lớp tuyến tính 20 lớp:

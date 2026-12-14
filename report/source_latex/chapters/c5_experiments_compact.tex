@@ -17,7 +17,12 @@ Bảng~\ref{tab:comparison_primary} trình bày kết quả tổng hợp của b
 
 \DataTable[tab:comparison_primary]{tables/comparison_primary.tex}{Kết quả tổng thể bốn phương pháp trên 29,995 bài test (argmax).}
 
-Hai nhận xét nổi bật rút ra từ Bảng~\ref{tab:comparison_primary}. Thứ nhất, hai mô hình tuyến tính trên đặc trưng TF--IDF toàn văn (đặc biệt là Linear SVM) tạo ra một đối chứng rất cạnh tranh dù chỉ huấn luyện trên CPU. Thứ hai, BiLSTM học từ đầu chưa vượt qua SVM và LR trong thiết lập hiện tại, phản ánh thực tế rằng mạng hồi tiếp một tầng học embedding từ đầu trên chuỗi 512 từ gặp bất lợi hơn so với không gian 150,000 đặc trưng n-gram toàn văn và mô hình Transformer có tri thức tiền huấn luyện.
+Hai nhận xét nổi bật rút ra từ Bảng~\ref{tab:comparison_primary} và Hình~\ref{fig:model-comparison-overview}. Thứ nhất, hai mô hình tuyến tính trên đặc trưng TF--IDF toàn văn (đặc biệt là Linear SVM) tạo ra một đối chứng rất cạnh tranh dù chỉ huấn luyện trên CPU. Thứ hai, BiLSTM học từ đầu chưa vượt qua SVM và LR trong thiết lập hiện tại, phản ánh thực tế rằng mạng hồi tiếp một tầng học embedding từ đầu trên chuỗi 512 từ gặp bất lợi hơn so với không gian 150,000 đặc trưng n-gram toàn văn và mô hình Transformer có tri thức tiền huấn luyện.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\textwidth,keepaspectratio]{assets/compact/model_comparison_overview.png}
+\caption{Trực quan hóa so sánh bốn mô hình trên tập test: (a) F1 trên năm chuyên mục khó nhất và Macro-F1 tổng thể; (b) đánh đổi giữa Macro-F1 và thời gian huấn luyện cấu hình chọn.}\label{fig:model-comparison-overview}
+\end{figure}
 
 \begin{table}[htbp]\centering\small
 \caption{Hiệu năng PhoBERT trên tập test trước và sau điều chỉnh hệ số lớp $\tau_c$.}\label{tab:pho_adjustment}
