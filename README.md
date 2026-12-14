@@ -6,7 +6,7 @@ Bài tập lớn môn **Cách tiếp cận hiện đại trong xử lý ngôn ng
 
 **Giảng viên** Nguyễn Đức Dũng
 
-[Báo cáo PDF](report/CO5087_Report.pdf) · [Mã nguồn LaTeX](report/source_latex/main.tex) · [Kết quả thực nghiệm](result/) · [Chạy ứng dụng](#chạy-ứng-dụng-docker)
+[Báo cáo PDF](report/DangNguyenTanTai_2570357_CO5087.pdf) · [Mã nguồn LaTeX](report/source_latex/main.tex) · [Kết quả thực nghiệm](result/) · [Chạy ứng dụng](#chạy-ứng-dụng-docker)
 
 Dự án dự đoán một trong 20 chuyên mục VietNamNet từ tiêu đề và nội dung bài viết. Báo cáo so sánh bốn phương pháp trên cùng **29.995 bài kiểm tra**. PhoBERT đạt **Macro-F1 87,22%** và **Accuracy 91,08%**, cao nhất trong bốn cấu hình được chọn. Linear SVM đạt **85,33% Macro-F1** và có thời gian fit thấp trong phép đo CPU. Phân tích ở lớp hiếm cho kết quả khác bảng xếp hạng tổng thể. Ứng dụng đi kèm dùng PhoBERT để đề xuất nhãn và lưu quyết định của người biên tập.
 
@@ -92,7 +92,7 @@ Dữ liệu đến từ một nguồn báo và một lần chia với seed cố 
 
 | Đường dẫn | Có gì bên trong |
 | --- | --- |
-| [Báo cáo PDF](report/CO5087_Report.pdf) và [nguồn LaTeX](report/source_latex/) | Báo cáo hoàn chỉnh, bảng, hình, tài liệu tham khảo và hai phụ lục về kiểm chứng và ứng dụng |
+| [Báo cáo PDF](report/DangNguyenTanTai_2570357_CO5087.pdf) và [nguồn LaTeX](report/source_latex/) | Báo cáo hoàn chỉnh, bảng, hình, tài liệu tham khảo và hai phụ lục về kiểm chứng và ứng dụng |
 | [`result/evaluation/`](result/evaluation/) và [`result/figures/`](result/figures/) | Audit dữ liệu, lịch sử huấn luyện, chỉ số, dự đoán, logits, ma trận và đồ thị đánh giá PhoBERT |
 | [`result/svm/`](result/svm/), [`result/logistic/`](result/logistic/), [`result/lstm/`](result/lstm/) | Kết quả từng đối chứng, gồm cấu hình được chọn, score/dự đoán test, metric theo lớp và biểu đồ |
 | [`dataset/data_URLs_meta.json`](dataset/data_URLs_meta.json) | Thống kê snapshot và quyết định làm sạch URL |
@@ -100,7 +100,7 @@ Dữ liệu đến từ một nguồn báo và một lần chia với seed cố 
 | [`nlp/`](nlp/) và [`app/`](app/) | Mã suy luận, giao diện, dịch vụ API/model/worker, Compose và bản sao lưu demo |
 | [`resources/`](resources/) | Danh sách từ dừng dùng cho hai phương pháp TF–IDF |
 
-Năm notebook giữ output của lượt thực nghiệm. Có thể đọc báo cáo, hình và kết quả đánh giá ngay sau khi clone. Kho Git lưu score và dự đoán trên tập test. Corpus Parquet, ba danh sách URL đầy đủ, trọng số, pipeline `.joblib`, cache và `result/evaluation/article_metadata.parquet` được lưu ngoài Git. Manifest mô tả bộ artifact gốc, bao gồm các tệp lớn nằm ngoài bản clone. Bản PDF để nộp là `report/CO5087_Report.pdf`.
+Năm notebook giữ output của lượt thực nghiệm. Có thể đọc báo cáo, hình và kết quả đánh giá ngay sau khi clone. Kho Git lưu score và dự đoán trên tập test. Corpus Parquet, ba danh sách URL đầy đủ, trọng số, pipeline `.joblib`, cache và `result/evaluation/article_metadata.parquet` được lưu ngoài Git. Manifest mô tả bộ artifact gốc, bao gồm các tệp lớn nằm ngoài bản clone. Bản PDF để nộp là `report/DangNguyenTanTai_2570357_CO5087.pdf`.
 
 ## Tái hiện thực nghiệm
 
@@ -163,7 +163,7 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 bibtex main
 xelatex -interaction=nonstopmode -halt-on-error main.tex
 xelatex -interaction=nonstopmode -halt-on-error main.tex
-Copy-Item main.pdf ../CO5087_Report.pdf -Force
+Copy-Item main.pdf ../DangNguyenTanTai_2570357_CO5087.pdf -Force
 ```
 
 Nội dung bài báo thuộc [VietNamNet](https://vietnamnet.vn/). Dự án liên kết URL và chuyên mục để truy vết nguồn. Tham khảo [PhoBERT của VinAI](https://github.com/VinAIResearch/PhoBERT), [model card PhoBERT-base-v2](https://huggingface.co/vinai/phobert-base-v2) và [PyVi](https://github.com/trungtv/pyvi) để xem điều khoản của từng thành phần.

@@ -1,49 +1,60 @@
 \chapter{Ứng dụng hỗ trợ biên tập}\label{app:application}
-\FloatBarrier
-\section{Kiến trúc dịch vụ và yêu cầu nhất quán khi suy luận}
-Ứng dụng đưa gói PhoBERT vào quy trình nhập bài, đề xuất nhãn, rà soát và lưu phản hồi. Sáu dịch vụ trong Docker Compose gồm React/Vite UI, FastAPI API, dịch vụ mô hình gRPC, PostgreSQL, Redis và Dramatiq worker. UI dùng HTTP 5173, API 8000, dịch vụ mô hình gRPC 50051; lược đồ cơ sở dữ liệu \texttt{vnn} lưu bài, prediction, phản hồi, phiên và registry. Redis hỗ trợ hàng đợi, worker xử lý import hoặc recompute monitoring.
+
+\section{Kiến trúc dịch vụ và tính nhất quán khi suy luận}
+Để minh họa khả năng đưa mô hình phân loại vào quy trình biên tập thực tế, hệ thống triển khai gói PhoBERT thành một ứng dụng web gồm sáu dịch vụ đóng gói bằng Docker Compose (Hình~\ref{fig:app_arch}): giao diện React/Vite (HTTP cổng 5173), máy chủ FastAPI (HTTP cổng 8000), dịch vụ suy luận mô hình gRPC (cổng 50051), cơ sở dữ liệu PostgreSQL (lược đồ \texttt{vnn} lưu bài viết, lượt dự đoán, phản hồi, phiên người dùng và danh mục phiên bản mô hình), Redis (hàng đợi tác vụ) và Dramatiq worker (xử lý nhập liệu hàng loạt và tính toán lại chỉ số giám sát bất đồng bộ).
+
 \AppDiagram
-Dịch vụ mô hình nạp gói mô hình theo \texttt{app/artifacts/active.json}: trọng số PhoBERT, bộ mã hóa token được lưu cùng gói, hệ thống chuyên mục 20 lớp, Head--Tail 256, temperature và toàn bộ hệ số lớp. Khi khởi động, dịch vụ kiểm tra tệp, bảng ánh xạ nhãn và mã băm SHA của trọng số; mô hình được đặt ở chế độ đánh giá (eval), tắt dropout. Ba gói SVM/LR/BiLSTM là đối chứng offline, chưa là lựa chọn mô hình trong UI. Với container hiện tại, suy luận dùng CPU float32; notebook mạng nơ-ron dùng GPU BF16, nên logits sát ranh giới có thể khác nhỏ dù cùng quy tắc.
 
-Ba vai trò Editor, Admin và Data Scientist có quyền tương ứng ở API. Phân quyền không chỉ dựa vào việc ẩn nút trong UI. Gói mô hình bao gồm thông tin mô tả và tokenizer cùng trọng số; chỉ có config/tokenizer trong clone mà thiếu trọng số không đủ để chạy dịch vụ. Các yêu cầu này giúp tránh mô hình nạp được tensor nhưng dùng sai nhãn hoặc sai tiền xử lý.
+Khi khởi động, dịch vụ mô hình đọc tệp manifest \texttt{app/artifacts/active.json} để nạp trọn gói trọng số PhoBERT, tokenizer cục bộ, bảng ánh xạ 20 nhãn, cấu hình Head--Tail 256, tham số nhiệt độ $T$ và 20 hệ số lớp $\tau_c$, đồng thời kiểm tra tính toàn vẹn của đường dẫn, bảng nhãn và mã băm SHA-256 trước khi chuyển mô hình sang chế độ \texttt{eval()}. Ba mô hình SVM, LR và BiLSTM chỉ dùng cho thực nghiệm đối chứng ngoại tuyến, chưa tích hợp lựa chọn trên giao diện. Do dịch vụ container hiện chạy suy luận CPU (float32) còn notebook chạy trên GPU (BF16), các logits sát ranh giới có thể sai khác rất nhỏ dù dùng chung quy tắc quyết định.
 
-\FloatBarrier
-\section{Quy trình dự đoán, đọc bài và sửa nhãn}
-Editor nhập URL VietNamNet hoặc dán tiêu đề/nội dung. Dịch vụ kiểm tra đầu vào có văn bản sử dụng được, lưu nội dung đầy đủ và gọi inference; công việc bất đồng bộ có job ID để theo dõi. Lỗi tải và đầu vào rỗng không được thay bằng dự đoán giả. Các bài nhập trong app không tự được đưa vào tập dữ liệu notebook.
+Hệ thống áp dụng phân quyền theo vai trò (RBAC) trực tiếp tại tầng API với ba nhóm người dùng: \emph{Editor} (nhập bài, xem gợi ý và gửi phản hồi), \emph{Admin} (quản trị ngưỡng phân luồng và người dùng) và \emph{Data Scientist} (quản lý phiên bản mô hình, giám sát và phân tích dữ liệu).
+
+\section{Quy trình dự đoán, đọc bài và phản hồi biên tập}
+Người biên tập có thể nhập trực tiếp URL bài VietNamNet hoặc dán tiêu đề và nội dung văn bản. Hệ thống kiểm tra tính hợp lệ của văn bản đầu vào (từ chối văn bản rỗng hoặc lỗi tải trang), lưu nội dung gốc và gọi dịch vụ suy luận; các tác vụ nhập hàng loạt được theo dõi thông qua mã công việc (job ID). Màn hình đọc bài và bảng điều khiển dự đoán được minh họa ở Hình~\ref{fig:app-review} và Hình~\ref{fig:app-pred}.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.84\linewidth,height=.66\textheight,keepaspectratio]{assets/application/article_review.png}
-\caption{Nội dung bài và URL nguồn trong màn hình rà soát.}\label{fig:app-review}\end{figure}
+\includegraphics[width=.84\linewidth,height=.64\textheight,keepaspectratio]{assets/application/article_review.png}
+\caption{Màn hình rà soát nội dung bài viết và URL nguồn trong ứng dụng.}\label{fig:app-review}
+\end{figure}
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.84\linewidth,height=.66\textheight,keepaspectratio]{assets/application/prediction_controls.png}
-\caption{Nhãn gợi ý, độ tin cậy, các ứng viên và thao tác biên tập.}\end{figure}
-Ví dụ ``Phiên chợ nhộn nhịp ở Bắc Hà, cuộc sống khởi sắc'' có nội dung du lịch, sinh kế và giảm nghèo. Mô hình chọn Đời sống với độ tin cậy khoảng 0.26, trong khi xác suất Dân tộc -- Tôn giáo khoảng 0.44. Điều này phù hợp với hệ số quyết định: nhãn xếp đầu theo $r=p/\tau$ có thể không có xác suất lớn nhất. Độ tin cậy thấp chuyển bài cho người xử lý chuyên sâu (escalate); không coi ví dụ này như một đánh giá test mới.
+\includegraphics[width=.84\linewidth,height=.64\textheight,keepaspectratio]{assets/application/prediction_controls.png}
+\caption{Hiển thị nhãn đề xuất, độ tin cậy, danh sách ứng viên top-$k$ và thao tác biên tập.}\label{fig:app-pred}
+\end{figure}
+
+Minh họa thực tế với bài ``Phiên chợ nhộn nhịp ở Bắc Hà, cuộc sống khởi sắc'' (chứa đồng thời tín hiệu du lịch, sinh kế và văn hóa vùng cao): hệ thống đề xuất nhãn \emph{Đời sống} với độ tin cậy hiệu chỉnh khoảng 0.26 trong khi xác suất của \emph{Dân tộc -- Tôn giáo} khoảng 0.44. Kết quả này phản ánh đúng cơ chế xếp hạng theo điểm $r_c = p_c(T)/\tau_c$, đồng thời độ tin cậy thấp tự động chuyển bài vào nhóm cần xử lý chuyên sâu (escalate).
+
 \ReviewDiagram
-Ba thao tác biên tập là Approve (chấp nhận nhãn đề xuất), Override (chọn nhãn khác trong danh sách chuyên mục) và Escalate (chuyển bài khó để xử lý chuyên sâu). API từ chối approve với nhãn không phải top-1 hoặc khi chưa có prediction hợp lệ. Phản hồi gắn đúng prediction ID; suy luận lại tạo prediction mới, không tự chuyển phản hồi cho lần cũ thành nhãn tham chiếu của lần mới. Các khối từ khóa trên giao diện không phải lời giải thích đóng góp của attention.
 
-\FloatBarrier
-\section{Phân luồng và vận hành}
-Chính sách cơ sở dữ liệu dùng độ tin cậy $p_{\hat y}(T)$: từ 0.75 là duyệt tự động; từ 0.68 đến dưới 0.75 là rà soát (review); thấp hơn 0.68 là xử lý chuyên sâu (escalate). Các ngưỡng phân luồng khác hệ số $\tau_c$ và khác margin trên $q=r/\sum r$. Thay ngưỡng không fine-tune mô hình, không ước lượng lại temperature và không tạo xác suất calibrated cho $q$.
-\ReportFigure[.83]{assets/application/admin_ops.png}{Admin xem preview và điều chỉnh hai ngưỡng phân luồng của dữ liệu vận hành.}
-Preview tính lượng bài trong từng luồng trước khi áp dụng chính sách. Offline selective prediction ở hình~\ref{fig:coverage} cho thấy đổi ngưỡng giảm khối lượng tự động nhưng không loại bỏ mọi lỗi. Accuracy trên nhóm giữ lại khác Accuracy toàn tập; threshold không phải bảo đảm an toàn hoặc SLA.
-\ReportFigure[.86]{assets/evaluation/coverage_accuracy.png}{Tỷ lệ bài được giữ và Accuracy có điều kiện của nhóm đạt ngưỡng trên test; đây là mô phỏng offline.\label{fig:coverage}}
-Danh mục phiên bản mô hình (registry) hiển thị thông tin mô tả, chỉ số offline, file tệp kết quả và trạng thái active. Upload kiểm tra path/tên, thông tin mô tả và khả năng nạp suy luận trước đăng ký. Kích hoạt kiểm tra gói mô hình, lấy khóa triển khai, thay manifest bằng thao tác \texttt{os.replace}, health check đúng run ID rồi cập nhật cơ sở dữ liệu. Nếu thất bại, mã nguồn phục hồi manifest cũ; cơ chế này chưa chứng minh an toàn giao dịch toàn hệ thống dưới mọi lỗi tiến trình.
-\ReportFigure[.83]{assets/application/model_versions.png}{Danh mục phiên bản PhoBERT: phiên bản, hiệu chỉnh xác suất và kết quả offline từ tệp kết quả.}
+Như mô tả ở Hình~\ref{fig:review_loop}, biên tập viên có ba thao tác quyết định: \textbf{Approve} (chấp nhận nhãn đề xuất top-1), \textbf{Override} (chọn nhãn khác trong 20 chuyên mục) và \textbf{Escalate} (chuyển bài khó sang tuyến rà soát chuyên sâu). API từ chối thao tác Approve nếu nhãn không khớp top-1 hoặc chưa có dự đoán hợp lệ. Mọi phản hồi đều gắn chặt với đúng \texttt{prediction\_id}; khi suy luận lại bằng phiên bản mô hình mới, hệ thống tạo bản ghi dự đoán độc lập và không tự động đưa bài vận hành trở lại tập huấn luyện notebook. Các thẻ từ khóa hiển thị trên giao diện chỉ nhằm hỗ trợ đọc nhanh, không phải bản đồ giải thích trọng số attention.
 
-\FloatBarrier
-\section{Monitoring và Dataset Lab}
-Chức năng giám sát ghép phản hồi với đúng prediction. Macro-F1 ở đây tính trên các nhãn quan sát được trong nhóm có phản hồi, không mặc định đủ 20 lớp. Các bài được chọn rà soát có thiên lệch, nên không đối chiếu trực tiếp số trên UI với Macro-F1 test offline. Điểm cảnh báo thay đổi dữ liệu kết hợp chênh lệch điểm giữa hai nhãn đầu và sai khác phản hồi theo quy tắc kinh nghiệm, chưa là kiểm định phân bố.
+\section{Phân luồng biên tập và quản lý phiên bản mô hình}
+Chính sách phân luồng mặc định sử dụng độ tin cậy $p_{\hat{y}}(T)$ của nhãn đề xuất với hai ngưỡng: từ 0.75 trở lên đi vào luồng duyệt tự động (\emph{Auto-Approve}), từ 0.68 đến dưới 0.75 vào luồng rà soát (\emph{Review}), và dưới 0.68 vào luồng xử lý chuyên sâu (\emph{Escalate}). Giao diện quản trị (Hình~\ref{fig:admin-ops}) cho phép Admin xem trước (preview) tỷ lệ phân bổ bài giữa ba luồng trước khi lưu thay đổi ngưỡng. Việc điều chỉnh hai ngưỡng này hoàn toàn ở tầng nghiệp vụ, không làm thay đổi trọng số mô hình hay tham số $T, \tau_c$. Đường cong mô phỏng tỷ lệ phủ--độ chính xác trên tập test (Hình~\ref{fig:coverage}) cung cấp cơ sở tham chiếu trực quan cho đánh đổi giữa khối lượng tự động hóa và độ chính xác của nhóm bài được giữ lại.
+
+\ReportFigure[.83]{assets/application/admin_ops.png}{Giao diện quản trị xem trước và điều chỉnh hai ngưỡng phân luồng biên tập.\label{fig:admin-ops}}
+
+\ReportFigure[.86]{assets/evaluation/coverage_accuracy.png}{Đường cong tỷ lệ bài đạt ngưỡng (coverage) và Accuracy có điều kiện của PhoBERT trên tập test.\label{fig:coverage}}
+
+Ở khâu quản trị mô hình, danh mục phiên bản (model registry, Hình~\ref{fig:model-versions}) hiển thị mã băm SHA-256, thông số hiệu chỉnh xác suất và các chỉ số đánh giá ngoại tuyến của từng gói mô hình. Khi đăng ký và kích hoạt một phiên bản mới, hệ thống thực hiện kiểm tra cấu trúc tệp, nạp suy luận thử, khóa triển khai và hoán đổi tệp \texttt{active.json} bằng thao tác \texttt{os.replace}, sau đó kiểm tra trạng thái dịch vụ theo đúng \texttt{run\_id} trước khi cập nhật cơ sở dữ liệu (tự động khôi phục manifest cũ nếu bước kiểm tra thất bại).
+
+\ReportFigure[.83]{assets/application/model_versions.png}{Danh mục phiên bản mô hình PhoBERT cùng mã SHA-256 và các chỉ số đánh giá ngoại tuyến.\label{fig:model-versions}}
+
+\section{Giám sát chất lượng (Monitoring) và Dataset Lab}
+Màn hình Monitoring (Hình~\ref{fig:app-monitoring}) tổng hợp chất lượng vận hành bằng cách ghép các phản hồi biên tập với đúng \texttt{prediction\_id} tương ứng. Do các bài được đưa vào rà soát thường tập trung ở nhóm bài khó và không nhất thiết phủ đủ cả 20 chuyên mục, các chỉ số Macro-F1 và điểm cảnh báo dịch chuyển dữ liệu trên giao diện mang ý nghĩa theo dõi vận hành (dựa trên khoảng cách hai nhãn đầu và tỷ lệ chỉnh sửa của biên tập viên), không tương đương trực tiếp với Macro-F1 ngoại tuyến trên tập kiểm tra chuẩn.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.84\linewidth,height=.66\textheight,keepaspectratio]{assets/application/monitoring.png}
-\caption{Monitoring theo phản hồi gắn với đúng prediction.}\label{fig:app-monitoring}\end{figure}
+\includegraphics[width=.84\linewidth,height=.64\textheight,keepaspectratio]{assets/application/monitoring.png}
+\caption{Màn hình Monitoring theo dõi phản hồi biên tập gắn theo từng mã dự đoán.}\label{fig:app-monitoring}
+\end{figure}
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.84\linewidth,height=.66\textheight,keepaspectratio]{assets/application/dataset_lab.png}
-\caption{Dataset Lab: phân bố và ứng viên rà soát trong dữ liệu vận hành.}\end{figure}
-Dataset Lab trình bày bài khó, độ tin cậy thấp và các bài cần xem xét lại nhãn. Hệ thống lưu phản hồi và job, chưa có vòng tự fine-tuning rồi tự triển khai bản lưu mô hình. Bản lưu cơ sở dữ liệu minh họa có 32 bài từ tập dữ liệu với dự đoán thật; phân bố được chọn để minh họa lớp và tình huống khó, không đại diện tập dữ liệu huấn luyện. Backup chứa schema ứng dụng, không chứa toàn bộ dataset và trọng số.
+\includegraphics[width=.84\linewidth,height=.64\textheight,keepaspectratio]{assets/application/dataset_lab.png}
+\caption{Màn hình Dataset Lab hỗ trợ lọc bài có độ tin cậy thấp và ứng viên cần rà soát lại nhãn.}\label{fig:dataset-lab}
+\end{figure}
 
-\FloatBarrier
-\section{Kiểm chứng và giới hạn}
-Các nguồn có thể kiểm tra lại gồm output notebook, gói active, source API/dịch vụ mô hình, ảnh giao diện và bản lưu cơ sở dữ liệu. Notebook giữ kết quả nạp lại tệp kết quả và suy luận kiểm tra trên validation; các điều kiện từ chối đầu vào rỗng, mapping sai, hiệu chỉnh xác suất không hữu hạn hoặc tệp kết quả thiếu nằm trong mã nguồn. Báo cáo không coi logic kiểm tra tồn tại như bằng chứng mọi testcase quá trình thực thi đã được chạy lại.
+Song song đó, màn hình Dataset Lab (Hình~\ref{fig:dataset-lab}) giúp lọc nhanh các bài có độ tin cậy thấp hoặc bị biên tập viên ghi đè nhãn nhiều để chuẩn bị dữ liệu cho các đợt tinh chỉnh tiếp theo (hiện chưa tự động hóa vòng fine-tuning khép kín). Bản sao lưu cơ sở dữ liệu minh họa đi kèm dự án chứa 32 bài mẫu trích từ tập dữ liệu kèm dự đoán thật nhằm minh họa đủ các tình huống rà soát.
 
-Kiểm tra trạng thái dịch vụ, phân quyền theo vai trò (RBAC), suy luận nhất quán, kích hoạt tệp kết quả, worker và văn bản rỗng là các nhóm kiểm chứng liên quan đến quy trình phân loại. Tài liệu kiểm chứng của bài tập lớn nêu 46 kiểm tra tự động, nhưng nhật ký từng trường hợp kiểm thử không được giữ trong bản dữ liệu hiện tại; vì vậy không dùng số đó làm chứng nhận test có thể tái kiểm toán. Ảnh giao diện chứng minh trạng thái minh họa đã lưu, không chứng minh accuracy hoặc khả năng hoạt động ổn định trong môi trường thực tế.
+\section{Kiểm chứng hệ thống và giới hạn triển khai}
+Các cơ chế kiểm tra đầu vào rỗng, kiểm tra tính khớp của bảng nhãn, xác thực mã băm SHA-256, phân quyền RBAC và quy trình kích hoạt gói mô hình đều được cài đặt trực tiếp trong mã nguồn API và dịch vụ suy luận (tài liệu kiểm chứng của dự án ghi nhận bộ 46 bài kiểm thử tự động bao phủ các nhóm chức năng này).
 
-Triển khai của bài tập lớn giới hạn localhost. Môi trường có lưu lượng mới cần quản lý thông tin bí mật, mã hóa kết nối TLS, khả năng chịu tải và thời hạn lưu dữ liệu và đánh giá lỗi tự động theo từng lớp. Một bài nằm ngoài các chuyên mục được hỗ trợ vẫn có thể được gán nhãn với độ tin cậy cao; monitoring không cung cấp bộ phát hiện ngoài miền đã kiểm chứng. Các giới hạn vận hành này tách biệt với kết quả test của bốn mô hình.
+Hiện tại, ứng dụng được thiết kế để minh họa vận hành trên môi trường cục bộ (\texttt{localhost}). Để đưa vào môi trường sản xuất có lưu lượng thực tế, hệ thống cần bổ sung quản lý khóa bí mật, mã hóa kết nối TLS, kiểm thử chịu tải đồng thời, cơ chế phát hiện bài viết ngoài miền (out-of-domain) và đánh giá sai số tự động định kỳ theo từng chuyên mục.

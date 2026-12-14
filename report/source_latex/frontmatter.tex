@@ -1,14 +1,16 @@
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Báo cáo nghiên cứu bài toán phân loại tin tức tiếng Việt vào một trong 20 chuyên mục của VietNamNet dựa trên tiêu đề và nội dung bài báo. Nhãn tham chiếu được xác định từ chuyên mục xuất bản; mỗi bài có một nhãn chính dù nội dung có thể đề cập nhiều lĩnh vực. Quy trình gồm thu thập và làm sạch dữ liệu, tiền xử lý tiếng Việt, xây dựng mô hình và đánh giá trên tập kiểm tra độc lập.
+Báo cáo nghiên cứu bài toán phân loại tin tức tiếng Việt vào một trong 20 chuyên mục của VietNamNet dựa trên tiêu đề và nội dung bài viết. Nhãn tham chiếu được xác định theo chuyên mục xuất bản của tòa soạn; mỗi bài mang một nhãn chính dù nội dung có thể đề cập nhiều lĩnh vực. Quy trình thực hiện gồm thu thập và làm sạch dữ liệu, tiền xử lý tiếng Việt, xây dựng mô hình và đánh giá trên tập kiểm tra độc lập.
 
-Bốn phương pháp được khảo sát là SVM, Logistic Regression (LR), LSTM hai chiều (BiLSTM) và PhoBERT. Chúng đại diện cho ba hướng: đặc trưng từ vựng TF--IDF, học biểu diễn theo chuỗi và sử dụng mô hình ngôn ngữ tiền huấn luyện. Các phương pháp được đánh giá trên cùng tập kiểm tra; việc chọn cấu hình, bản lưu mô hình và tham số hiệu chỉnh chỉ sử dụng tập xác thực. Macro-F1 của PhoBERT, SVM, LR và BiLSTM lần lượt đạt 87.22\%, 85.33\%, 84.98\% và 84.60\%. Phân tích theo chuyên mục cho thấy phương pháp đứng đầu tổng thể không nhất thiết tốt nhất ở mọi lớp.
+Bốn phương pháp được khảo sát gồm SVM, Logistic Regression (LR), LSTM hai chiều (BiLSTM) và PhoBERT, đại diện cho ba hướng tiếp cận: đặc trưng từ vựng TF--IDF, học biểu diễn chuỗi và tinh chỉnh mô hình ngôn ngữ tiền huấn luyện. Các mô hình được đánh giá trên cùng tập kiểm tra; việc chọn cấu hình, checkpoint tốt nhất và tham số hiệu chỉnh đều thực hiện riêng trên tập xác thực. Trên tập kiểm tra, Macro-F1 của PhoBERT, SVM, LR và BiLSTM lần lượt đạt 87.22\%, 85.33\%, 84.98\% và 84.60\%. Phân tích chi tiết theo từng chuyên mục cho thấy mô hình dẫn đầu tổng thể không nhất thiết đạt kết quả cao nhất ở mọi lớp.
 
-Ngoài chất lượng phân loại, báo cáo xem xét các bài dự đoán sai, độ tin cậy của xác suất và chi phí tính toán. Kết quả cho thấy SVM là đối chứng mạnh với thời gian huấn luyện ngắn trên CPU, còn PhoBERT đạt chất lượng tổng thể cao hơn trong điều kiện thực nghiệm. Kết luận được giới hạn ở nguồn dữ liệu và các cấu hình đã khảo sát, chưa khẳng định thứ hạng trên mọi nguồn tin hoặc mọi lần huấn luyện. Ứng dụng hỗ trợ biên tập dùng PhoBERT để đề xuất nhãn, cho phép rà soát và lưu phản hồi, được trình bày ở phụ lục.
+Bên cạnh chất lượng phân loại, báo cáo phân tích các trường hợp dự đoán sai, độ tin cậy của xác suất và chi phí tính toán. Thực nghiệm cho thấy SVM là đối chứng rất cạnh tranh với thời gian huấn luyện ngắn trên CPU, trong khi PhoBERT đạt hiệu năng tổng thể cao hơn. Các kết luận được diễn giải trong phạm vi nguồn dữ liệu và cấu hình đã khảo sát. Cuối cùng, ứng dụng hỗ trợ biên tập dùng PhoBERT để gợi ý nhãn, rà soát và lưu phản hồi được trình bày ở phần phụ lục.
+
+Mã nguồn, notebook thực nghiệm, kết quả đánh giá và hướng dẫn triển khai của bài tập lớn được công bố tại \url{https://github.com/dangtai111325/CO5087}.
 
 \chapter*{Danh mục thuật ngữ}
 \addcontentsline{toc}{chapter}{Danh mục thuật ngữ}
-\begin{longtable}{p{35mm}p{115mm}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{39mm}>{\raggedright\arraybackslash}p{111mm}}
 \toprule Thuật ngữ & Ý nghĩa trong báo cáo\\\midrule
 \endfirsthead
 \toprule Thuật ngữ & Ý nghĩa trong báo cáo (tiếp theo)\\\midrule
@@ -32,7 +34,7 @@ Embedding & Vector số biểu diễn một từ hoặc một token; có thể �
 BPE & Cách mã hóa chuỗi thành các đơn vị subword dùng trong tokenizer PhoBERT.\\
 Head--Tail & Giữ phần đầu và phần cuối khi chuỗi vượt giới hạn đầu vào của mô hình.\\
 Fine-tuning & Huấn luyện điều chỉnh mô hình tiền huấn luyện cho bài toán phân loại chuyên mục.\\
-Bản lưu mô hình & Bản lưu trọng số mô hình tại một thời điểm huấn luyện, dùng để lựa chọn hoặc nạp lại.\\
+Checkpoint & Bản lưu trọng số mô hình tại một thời điểm huấn luyện, dùng để chọn mô hình tốt nhất hoặc nạp lại khi đánh giá.\\
 Logits & Các điểm số chưa chuẩn hóa do mô hình tạo ra, chưa phải xác suất.\\
 Argmax & Chọn lớp có điểm số lớn nhất trong các lớp được xét.\\
 Softmax & Biến đổi các điểm số thành các xác suất lớp có tổng bằng 1.\\

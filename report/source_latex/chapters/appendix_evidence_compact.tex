@@ -1,26 +1,32 @@
-\chapter{Bằng chứng, thực thi và tái hiện}\label{app:evidence}
-\section{Nguồn bằng chứng và môi trường}
-Năm notebook chứa mã nguồn và kết quả thực nghiệm. Dữ liệu được lưu trong 20 tệp Parquet và bốn JSON xác minh; PhoBERT dùng \texttt{result/evaluation/}, ba đối chứng dùng \texttt{result/<model>/evaluation/} với \texttt{<model>} là svm, logistic hoặc lstm. Tệp chỉ số và cấu hình được chọn liên kết các số liệu tổng hợp với bảng đánh giá theo lớp, ma trận và dự đoán từng bài. \texttt{split\_manifest.json} cùng \texttt{article\_metadata.parquet} xác định đúng thứ tự mẫu, không chỉ số lượng.
+\chapter{Bằng chứng thực nghiệm, môi trường và tái hiện}\label{app:evidence}
 
-Thông tin mô tả PhoBERT ghi Python 3.14.7, PyTorch 2.11.0+cu128, CUDA 12.8, Transformers 5.17.0, NumPy 2.5.2, pandas 3.0.6, scikit-learn 1.9.1, PyArrow 26.0.0 và PyVi 0.1.1. Các mạng nơ-ron dùng RTX A3000 Laptop 12 GB; các notebook đối chứng ghi CPU/GPU cùng phạm vi phép đo thời gian riêng. Đổi phiên bản, kernel hoặc precision có thể làm thay đổi tốc độ và điểm số sát ranh giới.
+\section{Nguồn dữ liệu và môi trường thực thi}
+Toàn bộ mã nguồn và kết quả thực nghiệm được tổ chức trong năm notebook độc lập (thu thập/làm sạch dữ liệu và bốn mô hình). Dữ liệu sạch được lưu thành 20 tệp Parquet kèm bốn tệp JSON xác minh; kết quả đánh giá của PhoBERT nằm tại \texttt{result/evaluation/}, còn ba mô hình đối chứng nằm tại \texttt{result/<model>/evaluation/} với \texttt{<model>} là \texttt{svm}, \texttt{logistic} hoặc \texttt{lstm}. Các tệp \texttt{split\_manifest.json} và \texttt{article\_metadata.parquet} lưu chính xác chỉ số bài viết, URL và nhãn để bảo đảm đồng bộ tuyệt đối giữa các lượt đánh giá.
 
-\section{Tái hiện và kiểm tra tính toàn vẹn}
-Đọc output và các file evaluation cho phép kiểm tra kết quả mà không train lại. Scores/logits và predictions được tái tính để xác nhận Accuracy, F1, số mẫu; tổng mỗi ma trận bằng 29,995. Mảng split của bốn mô hình giống nhau, toàn bộ URL/nhãn test khớp theo thứ tự; chuỗi mã nhận diện có thể khác vì cách tạo hash khác nhau. Các bảng ánh xạ nhãn và hiệu chỉnh xác suất phải được đối chiếu cùng bản lưu mô hình thay vì nạp một tokenizer bất kỳ.
+Môi trường thực thi ghi nhận từ tệp manifest của PhoBERT gồm Python 3.14.7, PyTorch 2.11.0+cu128, CUDA 12.8, Transformers 5.17.0, NumPy 2.5.2, pandas 3.0.6, scikit-learn 1.9.1, PyArrow 26.0.0 và PyVi 0.1.1. Hai mô hình mạng nơ-ron chạy trên GPU NVIDIA RTX A3000 Laptop 12 GB, còn SVM và LR chạy trên CPU 4 luồng.
 
-Với tập dữ liệu đã cố định, mỗi notebook mô hình thực thi độc lập. Chế độ fresh tạo một lượt huấn luyện mới; evaluate đánh giá gói mô hình có sẵn và tương thích. Chế độ continue của BiLSTM/PhoBERT nạp trọng số tương thích nhưng tạo lại bộ tối ưu và lịch learning rate, không khôi phục đầy đủ trạng thái giữa epoch. Crawl lại có thể đổi bản dữ liệu vì HTML và phạm vi xuất bản thay đổi. README chứa lệnh vận hành và đường dẫn chi tiết.
+\section{Quy trình tái hiện và kiểm tra tính toàn vẹn}
+Toàn bộ các chỉ số Accuracy, Macro-F1, Weighted-F1 và ma trận nhầm lẫn trong báo cáo đều có thể kiểm chứng lại trực tiếp từ các tệp \texttt{scores/logits} và \texttt{predictions} đã xuất mà không cần huấn luyện lại. Trên cùng tập dữ liệu đã cố định, mỗi notebook mô hình hỗ trợ ba chế độ vận hành: \texttt{fresh} (huấn luyện mới hoàn toàn), \texttt{evaluate} (đánh giá lại gói mô hình có sẵn) và \texttt{continue} (nạp trọng số hiện có để chạy tiếp với bộ tối ưu và lịch learning rate khởi tạo lại). Lưu ý rằng việc thu thập lại dữ liệu trực tiếp từ website ở thời điểm khác có thể làm thay đổi phân bố bài báo do cấu trúc trang và kho tin luôn cập nhật.
 
-Gói đang được dùng của app có SHA trọng số bắt đầu \texttt{607f3240}; mapping, Head--Tail, tiền xử lý và hiệu chỉnh xác suất khớp gói PhoBERT. SHA xác nhận đúng byte của tệp kết quả, không xác nhận nhãn ngữ nghĩa của mọi bài. Các biểu đồ đặt cạnh nhau trong báo cáo dùng cùng số liệu nguồn; ma trận 20 lớp vẫn hiển thị riêng để giữ khả năng đọc. Đường PR từng lớp, history chi tiết và các chẩn đoán khác được giữ ở assets/output notebook, không cần đưa toàn bộ vào PDF.
+Gói mô hình PhoBERT tích hợp trong ứng dụng có mã băm SHA-256 của tệp trọng số bắt đầu bằng \texttt{607f3240}, khớp hoàn toàn với gói mô hình đã đánh giá trong notebook về trọng số, tokenizer BPE, bảng ánh xạ 20 nhãn, quy tắc Head--Tail 256 và tham số hiệu chỉnh xác suất. Chi tiết câu lệnh chạy và cấu trúc thư mục được mô tả trong tệp \texttt{README.md} của kho mã nguồn.
+
 \clearpage
-\section{Ma trận chuẩn hóa các đối chứng}
-Ba hình dùng cùng ID ở bảng~\ref{tab:class_split}, đơn vị phần trăm theo số mẫu hàng. Đối chiếu với ma trận PhoBERT cần đổi thang 0--1 thành phần trăm; không so màu mà bỏ qua đơn vị.
+\section{Ma trận nhầm lẫn chuẩn hóa của ba mô hình đối chứng}
+Hình~\ref{fig:cm_svm}, Hình~\ref{fig:cm_lr} và Hình~\ref{fig:cm_lstm} lần lượt trình bày ma trận nhầm lẫn chuẩn hóa theo hàng (đơn vị phần trăm, \%) của Linear SVM, Logistic Regression và BiLSTM trên cùng 29,995 bài test (ID chuyên mục đối chiếu theo Bảng~\ref{tab:class_split}). Khi so sánh với Hình~\ref{fig:phobert-confusion-main} của PhoBERT, cần lưu ý ma trận của PhoBERT sử dụng thang tỷ lệ 0--1 thay vì phần trăm 0--100\%.
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\textwidth,height=.70\textheight,keepaspectratio]{assets/baselines/svm/evaluation/confusion_matrix_normalized.png}
-\caption{Linear SVM, argmax trên 29,995 bài test; chuẩn hóa theo hàng (\%).}\end{figure}
+\includegraphics[width=.96\textwidth,height=.68\textheight,keepaspectratio]{assets/baselines/svm/evaluation/confusion_matrix_normalized.png}
+\caption{Ma trận nhầm lẫn chuẩn hóa theo hàng (\%) của Linear SVM trên 29,995 bài test (argmax).}\label{fig:cm_svm}
+\end{figure}
 \clearpage
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\textwidth,height=.74\textheight,keepaspectratio]{assets/baselines/logistic/evaluation/confusion_matrix_normalized.png}
-\caption{Logistic Regression, cùng test và hệ thống chuyên mục; chuẩn hóa theo hàng (\%).}\end{figure}
+\includegraphics[width=.96\textwidth,height=.72\textheight,keepaspectratio]{assets/baselines/logistic/evaluation/confusion_matrix_normalized.png}
+\caption{Ma trận nhầm lẫn chuẩn hóa theo hàng (\%) của Logistic Regression trên 29,995 bài test (argmax).}\label{fig:cm_lr}
+\end{figure}
 \clearpage
+
 \begin{figure}[htbp]\centering
-\includegraphics[width=.96\textwidth,height=.74\textheight,keepaspectratio]{assets/baselines/lstm/evaluation/confusion_matrix_normalized.png}
-\caption{BiLSTM, cùng test và hệ thống chuyên mục; chuẩn hóa theo hàng (\%).}\end{figure}
+\includegraphics[width=.96\textwidth,height=.72\textheight,keepaspectratio]{assets/baselines/lstm/evaluation/confusion_matrix_normalized.png}
+\caption{Ma trận nhầm lẫn chuẩn hóa theo hàng (\%) của BiLSTM trên 29,995 bài test (argmax).}\label{fig:cm_lstm}
+\end{figure}

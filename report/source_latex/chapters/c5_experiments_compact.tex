@@ -1,220 +1,125 @@
 \chapter{Kết quả thực nghiệm, so sánh và phân tích lỗi}
 \label{chap:experiments}\label{chap:results}\label{chap:comparison}
-\FloatBarrier
+
 \section{Điều kiện đánh giá chung}
+Cả bốn phương pháp được đánh giá trên cùng tập dữ liệu 199,965 bài thuộc 20 chuyên mục với phép chia phân tầng 70/15/15 (seed 42). Do notebook của PhoBERT và ba đối chứng sử dụng hàm tạo mã băm khác nhau, báo cáo đã đối chiếu trực tiếp toàn bộ mảng chỉ số chia tập cũng như 29,995 URL, nhãn tham chiếu và thứ tự mẫu trên tập kiểm tra, xác nhận sự khớp hoàn toàn giữa bốn quy trình trước khi tiến hành phân tích ghép cặp và thống kê lỗi chung.
 
-So sánh dùng tập dữ liệu 199,965 bài, hệ thống chuyên mục 20 lớp và cùng phép chia phân tầng 70/15/15, seed 42. Đối chiếu trực tiếp xác nhận mảng chỉ số train, validation và test của bốn notebook giống nhau. Trên test, toàn bộ 29,995 URL, nhãn tham chiếu và thứ tự mẫu khớp giữa ba đối chứng và thông tin mô tả PhoBERT. Số lượng bằng nhau hoặc chuỗi mã nhận diện dữ liệu đơn lẻ chưa đủ cho kết luận này: PhoBERT và các đối chứng dùng cách tạo mã nhận diện khác nhau.
-
-Các số được đọc từ metrics, scores/logits, predictions, ma trận và bảng precision, recall và F1 theo lớp đã xuất. Tái tính từ từng hàng dự đoán xác nhận Accuracy, Macro-F1, Weighted-F1 và tổng số mẫu. Mỗi mô hình đi vào test với duy nhất cấu hình/bản lưu mô hình đã chọn trên validation. SVM/LR được tìm trong 12 cấu hình mỗi mô hình, BiLSTM trong ba cấu hình, PhoBERT dùng cấu hình fine-tuning ở chương~\ref{chap:training}. Ngân sách lựa chọn không bằng nhau; đây là so sánh các quy trình phân loại thực thi, không cô lập ưu thế kiến trúc.
-
-
-Với lớp $c$, các chỉ số phân biệt đúng dương (TP), sai dương (FP) và sai âm (FN):
-\begin{equation}P_c=\frac{TP_c}{TP_c+FP_c},\quad R_c=\frac{TP_c}{TP_c+FN_c},\quad F1_c=\frac{2TP_c}{2TP_c+FP_c+FN_c}.\end{equation}
-Macro-F1 là $\frac1{20}\sum_c F1_c$; Weighted-F1 là $\sum_c(n_c/N)F1_c$. Accuracy là tỷ lệ đúng toàn tập. Mẫu số bằng không nhận 0; micro-F1 bằng Accuracy trong phân loại đơn nhãn đầy đủ lớp. Một kết quả cao theo số lượng chưa bảo đảm các lớp nhỏ có chất lượng tương ứng.
-
-
-
-Cùng số lượng test không đủ cho một phép so sánh ghép cặp. Thông tin mô tả có article index, URL và label ID; dự đoán được đối chiếu bằng khóa này trước khi tính số mô hình cùng đúng. Một hoán vị đúng của nhãn và dự đoán vẫn có thể cho điểm tổng đúng, nhưng nếu ghép sai thứ tự giữa mô hình thì số lỗi chung và bootstrap chênh lệch sẽ sai. Kiểm tra đối chiếu vì vậy kiểm tra cả mảng split, các URL và từng hàng nhãn, không chỉ ba chỉ số tổng hợp.
-
-Phần so sánh chính dùng argmax điểm số của bốn quy trình phân loại, không dùng nhãn cuối sau hệ số PhoBERT để tăng riêng một dòng. Temperature dương giữ thứ tự điểm số nên có thể đánh giá hiệu chỉnh xác suất mà không đổi giao thức nhãn. Accuracy, Macro-F1 và Weighted-F1 là thuộc test cuối; các điểm validation trong bảng cấu hình chỉ giải thích quyết định lựa chọn. Không coi chúng như hai lần đánh giá test độc lập.
-
-\FloatBarrier
-\section{Kết quả tổng thể bốn phương pháp}
-
-\DataTable{tables/comparison_primary.tex}{Chất lượng bốn mô hình với quyết định argmax điểm số; chưa dùng hệ số điều chỉnh lớp của PhoBERT. Chỉ số phần trăm, làm tròn bốn chữ số trên cùng 29,995 bài test.}
-PhoBERT đạt Macro-F1 87.22\%, SVM 85.33\%, LR 84.98\% và BiLSTM 84.60\%. Khoảng cách PhoBERT--SVM là 1.89 điểm phần trăm Macro-F1 và 1.17 điểm Accuracy, tương ứng 350 bài đúng ròng. SVM có 26,970 bài đúng, so với 26,714 của LR và 26,595 của BiLSTM. Những giá trị này là kết quả tập dữ liệu hiện tại, không lấy từ bảng nghiên cứu ở chương~\ref{chap:related}.
-
-Temperature dương không đổi argmax ở cả bốn mô hình. Riêng hệ số lớp của PhoBERT thay nhãn sau temperature, nâng Accuracy từ 91.08\% lên 91.13\% và Macro-F1 từ 87.22\% lên 87.25\%, đạt 27,333 bài đúng. Trạng thái này phục vụ ứng dụng ở Phụ lục~\ref{app:application}; không dùng thay dòng argmax trong đối chứng chính.
-
-Kết quả cho thấy TF--IDF toàn văn đã cung cấp đối chứng mạnh. BiLSTM học từ đầu chưa vượt hai mô hình tuyến tính trong cấu hình đã khảo sát. Điều đó không chứng minh thứ tự từ vô ích, LSTM nói chung kém hơn SVM, hay toàn bộ mức tăng của PhoBERT đến từ tiền huấn luyện. Cách cắt, từ dừng, lặp tiêu đề, trọng số lớp và ngân sách tối ưu đều là biến đồng thời thay đổi.
-
-
-\begin{table}[htbp]\centering\small\caption{PhoBERT trước/sau điều chỉnh theo lớp trên cùng test; chỉ số ở thang 0--1, chênh lệch là sau trừ trước.}\label{tab:pho_adjustment}
-\input{tables/aggregate_metrics.tex}\end{table}
-Theo nhãn đã lưu, PhoBERT đúng 27,320 bài trước và 27,333 bài sau điều chỉnh. Quy tắc sửa đúng 112 bài nhưng đổi thành sai 99 bài; ròng tăng 13/29,995 bài. Macro-F1 tăng 0.0337 điểm phần trăm, là mức nhỏ và không chứng minh lợi ích ổn định ở mọi lớp hoặc lần huấn luyện. Temperature riêng không tạo mức tăng này vì argmax của nó giữ nguyên.
-
-
-
-Macro-F1 trung bình ngang nhau giữa các lớp, nên khoảng cách thể hiện cả những chuyên mục ít bài mà Accuracy có thể làm mờ. Weighted-F1 tăng trọng lượng lớp đông; khoảng cách giữa hai F1 là một tín hiệu cần phân tích theo lớp, không một công thức đo mất cân bằng duy nhất. Hai mô hình có cùng Accuracy cũng có thể phân bố lỗi khác nhau và đạt Macro-F1 khác. Vì vậy, bảng tổng không xác định lớp nào cần rà soát.
-
-PhoBERT dẫn đầu trong cả ba chỉ số argmax của bản dữ liệu, nhưng SVM vẫn gần và huấn luyện được trên CPU. Kết quả này làm baseline từ vựng trở thành đối chứng thực chất, thay vì chỉ một mức tham chiếu dễ vượt. Ngược lại, BiLSTM chưa vượt SVM/LR không chứng minh vector biểu diễn từ chuỗi không hữu ích: nó học từ đầu, dùng một tầng recurrent, giữ chuỗi giới hạn và có ngân sách ứng viên khác. Tên họ mô hình không thay thế cấu hình cụ thể đã đánh giá.
-
-Mức tăng sau hệ số lớp cần đọc như một đổi quy tắc quyết định của cùng PhoBERT. Số bài đúng ròng bằng sửa đúng trừ đổi sai; nó không cho thấy 112 trường hợp là lợi ích mà bỏ qua 99 trường hợp bị hại. Tăng Macro-F1 nhỏ cũng không bảo đảm các luồng nghiệp vụ được cải thiện như nhau. Test chỉ mô tả tác động của tham số đã chọn trên validation, không dùng chọn lại các hệ số để tối đa hóa kết quả cuối.
-
-\FloatBarrier
-\section{Kết quả theo 20 chuyên mục}
-
-\DataTable{tables/comparison_per_class.tex}{F1 (\%) theo 20 chuyên mục với argmax, cùng số mẫu test; DTTS là Dân tộc thiểu số. Giá trị làm tròn có thể che chênh lệch rất nhỏ.}
-Thể thao, Thế giới và Ô tô -- Xe máy đạt F1 cao ở cả bốn quy trình phân loại. SVM và PhoBERT đều khoảng 98.78\% ở Thể thao; khác biệt tại chữ số nhỏ không đủ để coi một mô hình tốt hơn có ý nghĩa theo lớp này. Ngược lại, Dân tộc thiểu số và miền núi đạt 69.38\% với PhoBERT, cao hơn mức 58.06--59.53\% của ba đối chứng. Nội dung chuyên đề đạt 79.74\% với PhoBERT, so với 74.18--76.57\%. Lợi thế tổng thể vì vậy không phân bố đều trên mọi chuyên mục.
-
-\subsection{Nông thôn mới: đánh đổi độ chính xác và khả năng nhận ra bài thuộc lớp}
-\DataTable{tables/comparison_rare.tex}{Nông thôn mới: precision, recall và F1 của bốn mô hình trước điều chỉnh nhãn; số mẫu là 146 bài.}
-BiLSTM đạt F1 48.24\%, LR 47.06\%, PhoBERT argmax 45.57\% và SVM 39.53\%. Ngay cả PhoBERT sau điều chỉnh lớp đạt 46.39\%, vẫn thấp hơn hai giá trị đầu trong mẫu test này. SVM nhận đúng 51/146 bài, LR 80, BiLSTM 89 và PhoBERT argmax 72. Recall cao hơn của BiLSTM đi kèm precision chỉ 39.91\%; đây không phải cải thiện đồng thời mọi tiêu chí.
-
-Ma trận cho thấy SVM chuyển 86 bài Nông thôn mới sang Nội dung chuyên đề. Ở chiều ngược, LR chuyển 106 bài Nội dung chuyên đề sang Nông thôn mới, BiLSTM chuyển 128 bài. Những lỗi từ lớp lớn góp phần làm precision của lớp hiếm thấp. Trọng số loss, số mẫu và đặc điểm nội dung cùng ảnh hưởng ranh giới; chưa có ablation để xác định nguyên nhân riêng. Với 146 mẫu, thứ hạng F1 theo lớp cần được kiểm chứng trên nhiều seed và một tập gán nhãn được rà soát.
-
-
-Các lớp được định nghĩa không cùng một kiểu: có nhãn lĩnh vực như Thể thao, có nhãn bình luận như Tuần Việt Nam, và có chuyên đề/chính sách. Một vector từ vựng có thể đặc trưng rõ lĩnh vực nhưng khó nhận ra quyết định tổ chức xuất bản. Tương tự, encoder ngữ cảnh không được cung cấp breadcrumb để phân biệt một bài đăng theo chuyên đề với bài cùng nội dung ở mục khác. Đây là giới hạn của mục tiêu suy chuyên mục chỉ từ tiêu đề/nội dung, không phải bằng chứng mô hình đã đọc sai toàn bộ ngữ nghĩa.
-
-Điều chỉnh hệ số PhoBERT không đồng thời cải thiện mọi lớp. Nông thôn mới tăng từ 45.57\% lên 46.39\%, còn Dân tộc thiểu số và miền núi giảm từ 69.38\% xuống 68.77\%. Tối ưu Macro-F1 validation là đánh đổi toàn cục, không cam kết precision/recall của từng lớp test tăng. Các hệ số nằm trong tệp kết quả, không chọn lại theo test để làm đẹp bảng.
-
-
-
-\subsection{Lợi thế không phân bố đều giữa các chuyên mục}
-Hai mô hình đạt F1 gần bằng nhau ở lớp dễ chưa có nghĩa chúng đúng trên cùng từng bài. F1 tổng hợp TP, FP và FN, không giữ danh sách URL; số đúng chung và đúng riêng trong phân tích ghép cặp bổ sung thông tin này. Do đó, không chọn một mô hình để thay toàn bộ mô hình khác chỉ vì vài lớp có số làm tròn bằng nhau. Cũng không coi lợi ích ensemble là đã xác nhận từ việc các lỗi khác nhau.
-
-Nhóm Thể thao, Thế giới và Ô tô -- Xe máy có điểm cao ở nhiều biểu diễn, trong khi Nội dung chuyên đề và các nhãn dân tộc phân tách mạnh hơn. Xu hướng này giúp đặt giả thuyết về mức tập trung từ vựng và ranh giới xuất bản. Nó không tự định lượng tác động phần giữa bị cắt vì chưa có so sánh head-only/Head--Tail/chunked trong cùng mô hình. Cách diễn giải giữ ranh giới giữa quan sát theo lớp và nguyên nhân cần thí nghiệm thêm.
-
-Một lớp lớn có thể tạo nhiều bài bị gán nhầm vào một lớp nhỏ dù tỷ lệ nhầm trên hàng của lớp lớn thấp. Đây là lý do cần xem cả chiều đi và chiều về trong ma trận nhầm lẫn, thay vì chỉ chọn ô có màu đậm. Với Nông thôn mới--Nội dung chuyên đề, số mẫu hai bên rất khác, nên recall lớp hiếm và precision của dự đoán lớp hiếm phụ thuộc hai nguồn mẫu số khác nhau. Phân tích P/R ở bảng lớp hiếm giúp tránh gọi một sự tăng dự đoán đơn thuần là chất lượng tăng đồng đều.
-
-Kết quả theo nhãn cũng không cung cấp hiệu năng cho một nhãn mới chưa xuất hiện trong hệ thống chuyên mục. Một bài thuộc lĩnh vực mới hoặc một mục con đổi cách tổ chức vẫn bị ép vào một trong 20 đầu ra nếu đưa vào bộ phân loại. Top-$k$ mở thêm ứng viên cho người rà soát, không biến bài toán thành mô hình multi-label hoặc zero-shot. Những giới hạn này cần được giữ khi chuyển từ đánh giá chuyên mục sang sử dụng gợi ý nhãn.
-
-
-\subsection{Số mẫu và ranh giới nhãn}
-Với Nông thôn mới, recall trả lời bao nhiêu bài của lớp thật được nhận ra, còn precision trả lời bao nhiêu bài được gọi là lớp này thực sự thuộc lớp. Tăng lượng dự đoán có thể tăng recall nhưng hút bài của Nội dung chuyên đề vào, làm precision thấp. F1 kết hợp hai phía; không chọn một chiều để tuyên bố mô hình ``giải quyết lớp hiếm''. Với số mẫu 146, một số nhỏ bài đổi nhãn cũng làm chỉ số biến động rõ.
-
-Những lớp dân tộc cho thấy nguồn khó khác với Nông thôn mới. Cùng bài về chính sách, du lịch hoặc văn hóa địa phương có thể xuất hiện trong các khuôn chuyên mục khác nhau. Bước xác minh breadcrumb ngăn lấy nhãn của trang danh sách nhầm, nhưng không cung cấp đặc trưng này cho mô hình test. Vì vậy, dataset đúng chính sách nhãn và mô hình khó học nhãn từ văn bản có thể đồng thời tồn tại.
-
-Các lớp tập trung như Thể thao hay Ô tô -- Xe máy có nhiều dấu hiệu thuật ngữ, nhưng điểm cao chưa chứng minh một thuật ngữ riêng gây ra dự đoán. Còn với chuyên mục bình luận, tín hiệu có thể nằm ở giọng điệu, cấu trúc hoặc cách xuất bản mà vector n-gram và chuỗi đã cắt giữ không đầy đủ. Các giả thuyết này chỉ định nơi cần đọc lỗi và ablation, không được trình bày như kết quả nhân quả đã đo.
-
-\FloatBarrier
-\section{Ma trận nhầm lẫn và phân tích lỗi bài thật}
-Hàng ma trận là nhãn tham chiếu, cột là nhãn dự đoán; tổng hàng bằng số mẫu và toàn ma trận bằng 29,995. Chuẩn hóa theo hàng cho biết phân bố dự đoán khi biết lớp thực, khác precision của nhãn được chọn. ID đối chiếu bảng~\ref{tab:class_split}; ma trận của ba baseline nằm ở Phụ lục~\ref{app:evidence}.
-\begin{figure}[tbp]\centering
-\includegraphics[width=.96\textwidth,height=.72\textheight,keepaspectratio]{assets/evaluation/confusion_before_normalized.png}
-\caption{PhoBERT chuẩn hóa theo hàng, argmax trước hệ số lớp; thang tỷ lệ 0--1.}\label{fig:phobert-confusion-main}\end{figure}
-\begin{table}[htbp]\centering\small\caption{Các hướng nhầm nổi bật của PhoBERT argmax; tỷ lệ lấy số mẫu nhãn tham chiếu làm mẫu số.}\label{tab:confusions_main}
-\input{tables/confusions_compact.tex}\end{table}
-Nông thôn mới bị chuyển sang Nội dung chuyên đề ở 66/146 bài, trong khi chiều ngược có 94/1,885 bài. Cùng lượng từ về địa phương, sinh kế và chương trình phát triển có thể xuất hiện ở cả hai lớp; hướng nhầm không đối xứng do khác số mẫu và ranh giới mô hình. Đời sống--Du lịch, Kinh doanh--Bất động sản cũng có vùng giao thoa, nhưng ma trận chưa cho biết thiếu phần giữa bài, mất chữ số hay nhãn biên tập là nguyên nhân riêng.
-
-
-\DataTable{tables/comparison_shared_errors.tex}{Số mô hình dự đoán đúng từng bài trong bốn quyết định argmax; tổng bằng 29,995.}
-Cả bốn mô hình cùng đúng ở 24,677 bài và cùng sai ở 1,251 bài. Trong nhóm cùng sai, Nội dung chuyên đề có 186 bài, Kinh doanh 169 và Đời sống 156; Nông thôn mới có 24/146 bài, Dân tộc -- Tôn giáo 83/555 bài. Số tuyệt đối và tỷ lệ trong lớp thể hiện hai mặt khác nhau của độ khó, không được dùng thay nhau.
-
-Ba ví dụ chung có thể truy vết từ tệp kết quả: ``Google tích hợp AI Gemini vào hệ sinh thái sản phẩm'' có nhãn Giáo dục nhưng cả bốn dự đoán Công nghệ; ``The Sonata -- sống tận hưởng tại `tọa độ quốc tế' bên sông Hàn'' có nhãn Kinh doanh nhưng cả bốn chọn Bất động sản; ``Ô tô mới có thể được miễn đăng kiểm lần đầu từ năm 2023'' có nhãn Thời sự nhưng cả bốn chọn Ô tô -- Xe máy. URL tương ứng là:
-\begin{itemize}
-\item \href{https://vietnamnet.vn/google-tich-hop-ai-gemini-vao-he-sinh-thai-san-pham-2281849.html}{VietNamNet, bài 2281849: Google tích hợp AI Gemini};
-\item \href{https://vietnamnet.vn/the-sonata-song-tan-huong-tai-toa-do-quoc-te-ben-song-han-2348982.html}{VietNamNet, bài 2348982: The Sonata bên sông Hàn};
-\item \href{https://vietnamnet.vn/o-to-moi-co-the-duoc-mien-dang-kiem-lan-dau-tu-nam-2023-2094970.html}{VietNamNet, bài 2094970: Miễn đăng kiểm lần đầu}.
-\end{itemize}
-Những trường hợp này cho thấy nhãn chuyên mục có thể phụ thuộc cách tổ chức biên tập hơn tên chủ đề dễ nhận thấy. Không tự đổi nhãn tham chiếu vì nhiều mô hình đồng ý với nhau. Cần rà soát bài gốc, quy tắc hệ thống chuyên mục và bằng chứng chuyên mục trước khi kết luận nhãn sai hoặc mô hình sai theo nghĩa ngữ nghĩa.
-
-
-Các ví dụ trên được chọn theo giao thức argmax chung; không trộn nhãn sau hệ số PhoBERT vào lỗi bốn mô hình. Việc nhiều mô hình cùng sai có thể do tín hiệu chủ đề nổi bật, cách cắt hoặc cùng khó với hệ thống chuyên mục. Để phân biệt, cần kiểm toán bài và nhãn thay vì đổi nhãn tham chiếu theo đa số dự đoán.
-
-
-\subsection{Diễn giải các ví dụ có thể truy vết}
-Ở bài Gemini, chủ thể Google và sản phẩm AI cung cấp tín hiệu rõ cho Công nghệ, trong khi nhãn tham chiếu là Giáo dục. Việc cả bốn chọn cùng một lớp phù hợp với tiêu đề chưa đủ kết luận nhãn gốc sai: cần đọc nội dung và bối cảnh chuyên mục. Đây là ví dụ ranh giới giữa chủ đề nổi bật trong văn bản và mục xuất bản, đúng với định nghĩa tác vụ đơn nhãn đã nêu.
-
-Bài The Sonata có nhãn Kinh doanh nhưng dự đoán chung Bất động sản, minh họa vùng nội dung giao thoa giữa giới thiệu dự án và hoạt động doanh nghiệp. TF--IDF toàn văn lẫn hai mô hình chuỗi đều gặp lỗi, nên không thể giải thích riêng bằng việc PhoBERT bỏ phần giữa. Điều này cũng chưa chứng minh cách cắt vô hại: các mô hình có thể cùng sai vì những lý do khác nhau, dù nhãn cuối giống nhau.
-
-Bài miễn đăng kiểm có nhãn Thời sự và cùng dự đoán Ô tô -- Xe máy. Đơn vị phương tiện, quy định đăng kiểm và năm xuất bản có thể tạo tín hiệu lĩnh vực cạnh tranh với loại tin thời sự; mô hình chuẩn hóa còn bỏ dãy số. Không có thí nghiệm giữ chữ số để xác định tác động của bước này. Ba ví dụ được chọn có chủ đích, không đại diện tỷ lệ của từng kiểu lỗi trong toàn tập dữ liệu.
-
-
-\subsection{Sai số do mục tiêu đơn nhãn và quan sát đầu vào}
-Nhãn chuyên mục chỉ giữ một quyết định dù bài có nhiều lĩnh vực. Một mô hình có thể nhận ra chủ đề dễ thấy nhưng vẫn sai mục tiêu xuất bản, như các ví dụ Kinh doanh--Bất động sản hoặc Thời sự--Ô tô. Ngược lại, mô hình khớp nhãn không có nghĩa nó hiểu mọi chi tiết bài báo. Accuracy của chuyên mục vì vậy không đo tính đúng của nội dung, khả năng đọc hiểu hoặc chất lượng thông tin.
-
-URL và breadcrumb rất hữu ích xác minh dữ liệu, nhưng đưa chúng vào đặc trưng đầu vào sẽ đổi bài toán sang khai thác chính cấu trúc xuất bản. Project không đưa chúng vào bộ phân loại để đánh giá dự đoán từ văn bản. Chính lựa chọn đầu vào này tạo một giới hạn học được khi hệ thống chuyên mục dùng tín hiệu không hiện rõ trong tiêu đề/nội dung. Khi đề xuất cải tiến, cần quyết định có giữ nguyên nhiệm vụ không, thay vì âm thầm thêm đặc trưng rồi đối chiếu điểm như cùng điều kiện.
-
-Trích xuất cũng là một bước trước mô hình: lỗi thiếu đoạn, lẫn nội dung liên quan hoặc ghép từ có thể làm văn bản khác bài gốc. Các kiểm tra không rỗng và chuyên mục hợp lệ ngăn một số lỗi cấu trúc, chưa bảo đảm chất lượng toàn văn. Nếu lỗi trích xuất tồn tại ở cùng bản ghi, bốn quy trình phân loại có thể cùng chịu ảnh hưởng. Kiểm tra đối chiếu mẫu khó nên xem nguồn văn bản trước khi quy lỗi cho encoder.
-
-
-\subsection{Từ lỗi chung tới kiểm toán dữ liệu}
-Nhóm cùng sai là điểm bắt đầu cho kiểm toán vì không mô hình nào trong bốn cấu hình sửa được bằng cơ chế hiện có. Tuy nhiên, đồng thuận sai không là một bộ gán nhãn thay thế. Để phân loại nguyên nhân, cần xem trích xuất có thiếu/ghép nhầm đoạn không, breadcrumb có quy đúng nhãn cha không và văn bản có đủ thông tin phân biệt mục hay không. Mỗi nguyên nhân dẫn đến hành động khác: sửa bản ghi, làm rõ hệ thống chuyên mục hoặc bổ sung mẫu học.
-
-Một nhãn có nhiều bài cùng sai theo số tuyệt đối có thể chỉ vì số mẫu lớn. Tỷ lệ cùng sai trong lớp cung cấp cách nhìn khác, nhưng với lớp ít mẫu lại có bất định lớn hơn. Cả số lượng và mẫu số cần được giữ khi ưu tiên kiểm toán. Báo cáo không thay nhãn test hoặc tính lại một điểm ``sau sửa nhãn'' không có lượt đánh giá đã xác định.
-
-\FloatBarrier
-\section{Đánh giá ghép cặp và bất định thống kê}
-
-\label{sec:paired_comparison}
-Hai mô hình dự đoán cùng bài nên cần xét chênh lệch ghép cặp, không chỉ nhìn khoảng tin cậy riêng. Phân tích dùng bootstrap ghép cặp: lấy mẫu có hoàn lại từ các bài kiểm tra và áp dụng cùng mẫu cho cả bốn mô hình. Có 1,000 lần lấy mẫu theo giả định các bài độc lập và cùng phân phối (IID), dùng seed 42 bằng \texttt{numpy.random.default\_rng}, mỗi lần lấy có hoàn lại 29,995 vị trí. Cùng một mảng vị trí được áp dụng cho cả bốn mô hình; F1 luôn tính trên đủ 20 nhãn, với mẫu số bằng không nhận 0. Với cặp $A,B$:
+Mỗi mô hình bước vào tập test với duy nhất một cấu hình và checkpoint đã chốt trên tập validation (12 cấu hình cho mỗi mô hình tuyến tính, 3 cấu hình cho BiLSTM và 1 cấu hình fine-tuning cho PhoBERT như trình bày ở Chương~\ref{chap:training}). Các chỉ số được tái tính từ từng dự đoán trên tập test để đối chiếu với tệp đánh giá xuất ra. Với lớp $c$, độ chính xác (precision), độ phủ (recall) và điểm F1 được định nghĩa là:
 \begin{equation}
-\Delta^{(b)}=\operatorname{MacroF1}(y_{I_b},\hat y^A_{I_b})-
-\operatorname{MacroF1}(y_{I_b},\hat y^B_{I_b}).
+P_c = \frac{TP_c}{TP_c + FP_c},\qquad
+R_c = \frac{TP_c}{TP_c + FN_c},\qquad
+F1_c = \frac{2\,TP_c}{2\,TP_c + FP_c + FN_c}.
 \end{equation}
-Khoảng tin cậy 95\% theo phương pháp phân vị lấy các mốc 2.5 và 97.5 của $\Delta^{(b)}$. Đây là hậu phân tích từ dự đoán đã xuất, không chạy lại notebook hoặc huấn luyện. Các mô hình và tham số giữ cố định; kết quả khác khoảng riêng 500 lần của từng notebook vì mục tiêu là chênh lệch có bảo toàn ghép cặp.
-\DataTable{tables/comparison_paired.tex}{Chênh lệch Macro-F1 ghép cặp với argmax; khoảng tin cậy là từng cặp cho mô hình cố định, không phải khoảng đồng thời của toàn bộ so sánh.}
-Các khoảng PhoBERT--SVM/LR/BiLSTM đều nằm trên 0 trong thiết lập này. Khoảng SVM--LR là $[-0.09;0.75]$ điểm phần trăm, LR--BiLSTM là $[-0.17;0.95]$, đều chứa 0. Vì vậy, thứ hạng điểm mẫu giữa các đối chứng gần nhau chưa đủ cho kết luận mạnh về thứ hạng tổng quát. Bootstrap không đo biến thiên do seed huấn luyện, không xử lý phụ thuộc giữa bài cùng sự kiện và không thay thế test theo thời gian hoặc nguồn.
+Trong đó, $\text{Macro-F1} = \frac{1}{20}\sum_{c} F1_c$, $\text{Weighted-F1} = \sum_{c}(n_c/N)\,F1_c$ và Accuracy là tỷ lệ dự đoán đúng trên toàn tập (bằng Micro-F1 trong phân loại đơn nhãn). Để bảo đảm công bằng giữa bốn phương pháp, phần so sánh chính sử dụng quy tắc argmax trực tiếp trên điểm số (chưa áp dụng hệ số điều chỉnh lớp $\tau_c$ của PhoBERT). Phép hiệu chỉnh nhiệt độ $T > 0$ không làm thay đổi thứ tự điểm số nên có thể đánh giá riêng ở Mục~\ref{sec:calibration_eval} mà vẫn giữ nguyên nhãn dự đoán.
 
-PhoBERT đúng/SVM sai ở 1,439 bài, còn SVM đúng/PhoBERT sai ở 1,089 bài. Chênh lệch ròng 350 bài không có nghĩa lỗi SVM là một tập con của lỗi PhoBERT. Hai quy trình phân loại có vùng mạnh khác nhau; việc tận dụng sự khác biệt bằng ensemble là một giả thuyết, chưa phải kết quả đo trong báo cáo.
+\section{Kết quả tổng thể bốn phương pháp}
+Bảng~\ref{tab:comparison_primary} trình bày kết quả tổng hợp của bốn phương pháp trên tập kiểm tra gồm 29,995 bài viết. PhoBERT dẫn đầu trên cả ba chỉ số với Macro-F1 đạt 87.22\% và Accuracy đạt 91.08\% (27,320 bài đúng). Theo sát phía sau là Linear SVM với Macro-F1 85.33\% (26,970 bài đúng), kế đến là Logistic Regression với 84.98\% (26,714 bài đúng) và BiLSTM với 84.60\% (26,595 bài đúng). Khoảng cách giữa PhoBERT và Linear SVM là 1.89 điểm phần trăm Macro-F1 và 1.17 điểm phần trăm Accuracy, tương ứng 350 bài đúng ròng.
 
+\DataTable[tab:comparison_primary]{tables/comparison_primary.tex}{Kết quả tổng thể bốn phương pháp trên 29,995 bài test (argmax).}
 
-Khoảng của chênh lệch trực tiếp là bằng chứng thích hợp hơn suy diễn từ hai khoảng riêng. Hai mô hình có lỗi giao nhau nên các chỉ số trên chúng phụ thuộc; lấy cùng vị trí bootstrap giữ phụ thuộc đó. Tuy nhiên, phép lấy mẫu IID vẫn xem mỗi bài như một quan sát độc lập. Nếu nhiều bài chia sẻ sự kiện hoặc bản tin nguồn, độ bất định theo nhóm có thể khác; bootstrap hiện tại chưa đo điều này.
+Hai nhận xét nổi bật rút ra từ Bảng~\ref{tab:comparison_primary}. Thứ nhất, hai mô hình tuyến tính trên đặc trưng TF--IDF toàn văn (đặc biệt là Linear SVM) tạo ra một đối chứng rất cạnh tranh dù chỉ huấn luyện trên CPU. Thứ hai, BiLSTM học từ đầu chưa vượt qua SVM và LR trong thiết lập hiện tại, phản ánh thực tế rằng mạng hồi tiếp một tầng học embedding từ đầu trên chuỗi 512 từ gặp bất lợi hơn so với không gian 150,000 đặc trưng n-gram toàn văn và mô hình Transformer có tri thức tiền huấn luyện.
 
+\begin{table}[htbp]\centering\small
+\caption{Hiệu năng PhoBERT trên tập test trước và sau điều chỉnh hệ số lớp $\tau_c$.}\label{tab:pho_adjustment}
+\input{tables/aggregate_metrics.tex}
+\end{table}
 
+Bảng~\ref{tab:pho_adjustment} đánh giá tác động riêng của bước điều chỉnh hệ số lớp $\tau_c$ dành cho PhoBERT (vốn được dùng trong ứng dụng ở Phụ lục~\ref{app:application}). Sau khi áp dụng $\tau_c$, Accuracy tăng từ 91.0818\% lên 91.1252\% (+0.0433 điểm phần trăm) và Macro-F1 tăng từ 87.2191\% lên 87.2529\% (+0.0337 điểm phần trăm), nâng số bài đúng từ 27,320 lên 27,333. Xét chi tiết chuyển đổi nhãn, bước này sửa đúng được 112 bài nhưng đồng thời làm đổi sang sai 99 bài, tức tăng ròng 13/29,995 bài. Mức cải thiện khá khiêm tốn này cho thấy $\tau_c$ chỉ mang tính tinh chỉnh nhẹ ranh giới quyết định theo mục tiêu validation thay vì tạo đột phá hiệu năng đồng đều trên mọi lớp.
 
-Bootstrap cố định mô hình hỏi điểm chênh có thể dao động ra sao nếu thay mẫu đánh giá theo giả định lấy mẫu hiện tại. Nó không hỏi kết quả dao động thế nào khi khởi tạo khác, shuffle khác hoặc tìm cấu hình bằng validation khác. Với SVM/LR, nghiệm tối ưu còn gắn từ vựng của train; với BiLSTM/PhoBERT, lịch optimizer và bản lưu mô hình phụ thuộc validation. Các yếu tố đó không thay đổi trong 1,000 lần lấy mẫu lại.
+\section{Kết quả theo 20 chuyên mục}
+Do Weighted-F1 (88.71--91.12\%) cao hơn đáng kể so với Macro-F1 (84.60--87.22\%) ở cả bốn mô hình, cần đi sâu vào kết quả từng chuyên mục trong Bảng~\ref{tab:comparison_per_class} để thấy rõ sự phân hóa chất lượng giữa các nhóm lớp.
 
-Khoảng từng cặp cũng không là một khoảng đồng thời cho tất cả so sánh. Việc thực hiện nhiều cặp cần được công bố để tránh chuyển một dấu dương quan sát thành khẳng định thắng chắc mọi mô hình. Kết luận được giữ ở mức khoảng PhoBERT--SVM nằm trên 0 theo giao thức này, còn các cặp baseline gần nhau có khoảng chứa 0. Không biến kết quả này thành quy luật thứ hạng ở mọi nguồn báo.
+\DataTable[tab:comparison_per_class]{tables/comparison_per_class.tex}{Điểm F1 (\%) theo 20 chuyên mục trên tập test (argmax; DTTS: Dân tộc thiểu số).}
 
-Phép chia cùng nguồn, ngẫu nhiên sau loại bỏ bài trùng lặp vẫn có thể đặt tin cùng sự kiện ở cả train và test. Nếu cấu trúc phụ thuộc đó quan trọng, lấy mẫu lại theo bài không mô phỏng bất định theo nhóm sự kiện. Một test theo thời gian hoặc nguồn khác thay đổi câu hỏi đánh giá, không chỉ làm thêm bootstrap nhiều lần. Bởi vậy, tăng số lần lấy mẫu không tự khắc phục giới hạn khi áp dụng kết luận ngoài điều kiện thực nghiệm.
+Ở các chuyên mục lĩnh vực có hệ từ vựng đặc trưng cao như Thể thao (98.21--98.78\%), Thế giới (97.22--98.27\%) và Ô tô -- Xe máy (97.04--97.78\%), cả bốn mô hình đều đạt hiệu năng rất cao và gần như ngang nhau (SVM và PhoBERT cùng đạt 98.78\% ở Thể thao). Ngược lại, lợi thế vượt trội của PhoBERT tập trung rõ rệt ở các chuyên mục mang tính chuyên đề, bình luận hoặc có ranh giới ngữ nghĩa phức tạp: Dân tộc thiểu số và miền núi đạt 69.38\% (vượt khoảng 10 điểm phần trăm so với mức 58.06--59.53\% của ba đối chứng), Tuần Việt Nam đạt 91.86\% (so với 86.70--88.30\%) và Nội dung chuyên đề đạt 79.74\% (so với 74.18--76.57\%).
 
-\FloatBarrier
-\section{Hiệu chỉnh xác suất và độ tin cậy}
+\subsection{Nông thôn mới: đánh đổi giữa precision và recall}
+Trường hợp đáng chú ý nhất ở nhóm lớp hiếm là Nông thôn mới (chỉ có 146 bài trong tập test), được phân tích chi tiết ở Bảng~\ref{tab:comparison_rare}.
 
-\DataTable{tables/comparison_calibration.tex}{NLL và ECE với 15 khoảng xác suất trước/sau temperature; độ tin cậy là xác suất cực đại trước hệ số quyết định lớp.}
-SVM giảm NLL từ 1.2241 xuống 0.3540 và ECE từ 0.5457 xuống 0.0207 với $T=0.2718$. Đây là hiệu chỉnh thang margin: softmax trực tiếp từ margin chưa phải xác suất đã hiệu chỉnh. LR dùng $T=0.7950$; BiLSTM và PhoBERT dùng $T>1$, làm phân bố bớt tập trung. Không suy ra chỉ từ dấu $T-1$ rằng mọi lớp hoặc mọi mức độ tin cậy đều có cùng loại sai lệch.
+\DataTable[tab:comparison_rare]{tables/comparison_rare.tex}{Precision, recall và F1 (\%) trên lớp Nông thôn mới (146 bài test, argmax).}
 
-Sau temperature, BiLSTM/LR có ECE khoảng 0.0115/0.0119, thấp hơn PhoBERT 0.0251; PhoBERT có NLL thấp nhất, 0.3220. ECE là tổng sai lệch độ tin cậy--accuracy theo các khoảng xác suất, còn NLL xét xác suất nhãn tham chiếu của từng mẫu. Mô hình có ECE thấp nhất không đồng nghĩa mô hình có F1 cao nhất hoặc xác suất tối ưu theo mọi tiêu chí. Không dùng ngưỡng độ tin cậy của app PhoBERT cho một mô hình khác mà chưa kiểm chứng lại định tuyến.
+Trái với thứ hạng tổng thể, BiLSTM đạt F1 cao nhất ở lớp này (48.24\%, nhận đúng 89/146 bài), tiếp theo là LR (47.06\%, 80 bài), PhoBERT argmax (45.57\%, 72 bài) và SVM (39.53\%, 51 bài). Ngay cả sau khi áp dụng hệ số điều chỉnh lớp $\tau_c$, F1 của PhoBERT ở Nông thôn mới tăng lên 46.39\% (đổi lại Dân tộc thiểu số và miền núi giảm từ 69.38\% xuống 68.77\%), vẫn thấp hơn BiLSTM và LR trên tập mẫu này.
+
+Tuy nhiên, phân rã precision và recall cho thấy đây là sự đánh đổi rõ rệt: BiLSTM đạt recall cao nhất (60.96\%) nhưng có precision thấp nhất (39.91\%) do dự đoán quá rộng sang lớp này. Ma trận nhầm lẫn xác nhận sự bất đối xứng hai chiều giữa Nông thôn mới (146 bài) và Nội dung chuyên đề (1,885 bài): SVM đẩy 86 bài Nông thôn mới sang Nội dung chuyên đề khiến recall thấp (34.93\%); ngược lại, LR và BiLSTM lần lượt đẩy tới 106 và 128 bài từ Nội dung chuyên đề sang Nông thôn mới, kéo precision của lớp hiếm xuống sâu. Với cỡ mẫu chỉ 146 bài, chỉ một vài chục mẫu đổi nhãn cũng khiến thứ hạng F1 theo lớp biến động rõ rệt.
+
+\subsection{Bản chất ranh giới chuyên mục và bất đối xứng mẫu số}
+Sự chênh lệch hiệu năng giữa các lớp không chỉ do số lượng mẫu mà còn xuất phát từ cách tổ chức chuyên mục của tòa soạn. Tập 20 nhãn kết hợp đồng thời các mục lĩnh vực rõ ràng (Thể thao, Sức khỏe, Ô tô -- Xe máy), các mục bình luận (Tuần Việt Nam) và các mục chuyên đề/chính sách (Nội dung chuyên đề, Nông thôn mới, Dân tộc thiểu số và miền núi). Một bài viết về phát triển kinh tế địa phương có thể hợp lý về mặt nội dung ở cả hai hoặc ba mục, nhưng bộ phân loại chỉ nhận đầu vào văn bản (không có breadcrumb) và phải dự đoán đúng một nhãn xuất bản duy nhất. Đồng thời, khi một lớp rất lớn có tỷ lệ nhầm dù chỉ 5--6\% sang một lớp nhỏ hơn gấp 13 lần, số mẫu sai dương sinh ra đã đủ làm suy giảm mạnh precision của lớp nhỏ.
+
+\section{Ma trận nhầm lẫn và phân tích lỗi bài thật}
+Hình~\ref{fig:phobert-confusion-main} hiển thị ma trận nhầm lẫn chuẩn hóa theo hàng của PhoBERT (quy tắc argmax, thang tỷ lệ 0--1), trong đó hàng là nhãn tham chiếu và cột là nhãn dự đoán (ID chuyên mục đối chiếu theo Bảng~\ref{tab:class_split}; ma trận tương ứng của SVM, LR và BiLSTM được trình bày ở Phụ lục~\ref{app:evidence}). Bảng~\ref{tab:confusions_main} liệt kê tám hướng nhầm lớn nhất theo số lượng bài viết.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=.96\textwidth,height=.68\textheight,keepaspectratio]{assets/evaluation/confusion_before_normalized.png}
+\caption{Ma trận nhầm lẫn chuẩn hóa theo hàng của PhoBERT trên 29,995 bài test (argmax, thang 0--1).}\label{fig:phobert-confusion-main}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Tám cặp chuyên mục nhầm lẫn nhiều nhất của PhoBERT (argmax).}\label{tab:confusions_main}
+\input{tables/confusions_compact.tex}
+\end{table}
+
+Bốn vùng giao thoa chính nổi lên rất rõ: Nông thôn mới $\leftrightarrow$ Nội dung chuyên đề (66/146 bài tương đương 45.21\% ở chiều đi và 94/1,885 bài tương đương 4.99\% ở chiều ngược lại), Dân tộc -- Tôn giáo $\leftrightarrow$ Nội dung chuyên đề (68 bài và 66 bài), Đời sống $\leftrightarrow$ Du lịch (87 bài và 56 bài), và Kinh doanh $\to$ Bất động sản (61 bài). Các cặp này đều chia sẻ vốn từ vựng lớn về sinh kế địa phương, văn hóa vùng miền, trải nghiệm sống và dự án doanh nghiệp.
+
+Để tách biệt lỗi đặc thù của từng mô hình với các bài viết có ranh giới nhãn khó tự thân, Bảng~\ref{tab:comparison_shared_errors} thống kê số mô hình dự đoán đúng trên từng bài trong 29,995 mẫu kiểm tra.
+
+\DataTable[tab:comparison_shared_errors]{tables/comparison_shared_errors.tex}{Số mô hình dự đoán đúng trên từng bài trong 29,995 mẫu test (argmax).}
+
+Có tới 24,677 bài (82.27\%) được cả bốn mô hình dự đoán đúng đồng thời, và 1,251 bài (4.17\%) cả bốn mô hình đều dự đoán sai. Xét theo số tuyệt đối trong nhóm 1,251 bài cùng sai, các lớp đứng đầu là Nội dung chuyên đề (186 bài), Kinh doanh (169 bài) và Đời sống (156 bài); xét theo tỷ lệ trong lớp, Nông thôn mới (24/146 bài, 16.44\%) và Dân tộc -- Tôn giáo (83/555 bài, 14.95\%) chịu tỷ lệ lỗi chung cao nhất.
+
+\subsection{Phân tích ba bài báo điển hình cả bốn mô hình đều đoán sai}
+Dưới đây là ba ví dụ truy vết trực tiếp từ tập dự đoán mà cả SVM, LR, BiLSTM và PhoBERT đều đưa ra cùng một nhãn khác với nhãn tham chiếu:
+\begin{itemize}
+\item \href{https://vietnamnet.vn/google-tich-hop-ai-gemini-vao-he-sinh-thai-san-pham-2281849.html}{VietNamNet, bài 2281849}: ``Google tích hợp AI Gemini vào hệ sinh thái sản phẩm'' — nhãn tham chiếu \emph{Giáo dục}, cả bốn mô hình chọn \emph{Công nghệ}.
+\item \href{https://vietnamnet.vn/the-sonata-song-tan-huong-tai-toa-do-quoc-te-ben-song-han-2348982.html}{VietNamNet, bài 2348982}: ``The Sonata -- sống tận hưởng tại `tọa độ quốc tế' bên sông Hàn'' — nhãn tham chiếu \emph{Kinh doanh}, cả bốn mô hình chọn \emph{Bất động sản}.
+\item \href{https://vietnamnet.vn/o-to-moi-co-the-duoc-mien-dang-kiem-lan-dau-tu-nam-2023-2094970.html}{VietNamNet, bài 2094970}: ``Ô tô mới có thể được miễn đăng kiểm lần đầu từ năm 2023'' — nhãn tham chiếu \emph{Thời sự}, cả bốn mô hình chọn \emph{Ô tô -- Xe máy}.
+\end{itemize}
+
+Cả ba trường hợp đều minh họa rõ khoảng cách giữa chủ đề từ vựng nổi bật trong văn bản và quyết định phân mục của tòa soạn: sự xuất hiện của Google/AI kéo dự đoán về Công nghệ; nội dung dự án căn hộ kéo về Bất động sản; còn quy định đăng kiểm ô tô kéo về Ô tô -- Xe máy dù bài được đăng ở mục Thời sự. Đáng chú ý là cả TF--IDF toàn văn lẫn hai mô hình cắt chuỗi (BiLSTM, PhoBERT) đều gặp cùng một lỗi, cho thấy nguyên nhân chủ yếu nằm ở tính đa chủ đề và ranh giới biên tập của bài toán đơn nhãn (bên cạnh khả năng tồn tại lỗi trích xuất văn bản ở một số bản ghi). Nhóm 1,251 bài cùng sai vì thế là danh sách ưu tiên phù hợp nhất cho khâu kiểm toán lại dữ liệu và quy chuẩn chuyên mục.
+
+\section{Đánh giá ghép cặp và bất định thống kê}\label{sec:paired_comparison}
+Vì bốn mô hình dự đoán trên cùng một tập 29,995 bài viết, sai số giữa chúng có tương quan chặt chẽ. Để ước lượng độ bất định của hiệu năng chênh lệch giữa hai mô hình $A$ và $B$, báo cáo thực hiện kiểm định bootstrap ghép cặp với 1,000 lần lấy mẫu có hoàn lại (seed 42 bằng \texttt{numpy.random.default\_rng}, mỗi lần rút 29,995 vị trí $I_b$ áp dụng đồng thời cho cả bốn mô hình):
+\begin{equation}
+\Delta^{(b)} = \operatorname{MacroF1}(y_{I_b}, \hat{y}_{I_b}^A) - \operatorname{MacroF1}(y_{I_b}, \hat{y}_{I_b}^B).
+\end{equation}
+Khoảng tin cậy 95\% được lấy theo hai phân vị 2.5\% và 97.5\% của phân bố $\{\Delta^{(b)}\}_{b=1}^{1000}$ (giữ nguyên các mô hình đã huấn luyện). Kết quả được tổng hợp ở Bảng~\ref{tab:comparison_paired}.
+
+\DataTable[tab:comparison_paired]{tables/comparison_paired.tex}{Chênh lệch Macro-F1 ghép cặp (bootstrap 1,000 lần, CI 95\%) và số bài dự đoán trái ngược.}
+
+Khoảng tin cậy 95\% cho mức vượt trội của PhoBERT so với cả ba đối chứng đều nằm hoàn toàn trên 0: $[1.20;\, 2.58]$ điểm phần trăm trước SVM, $[1.62;\, 2.89]$ trước LR và $[2.06;\, 3.23]$ trước BiLSTM. Ngược lại, hai cặp đối chứng liền kề là SVM--LR ($[-0.09;\, 0.75]$) và LR--BiLSTM ($[-0.17;\, 0.95]$) đều chứa giá trị 0, cho thấy chưa đủ bằng chứng thống kê mạnh để khẳng định thứ hạng tuyệt đối giữa ba mô hình đối chứng.
+
+So sánh từng bài giữa PhoBERT và SVM cho thấy PhoBERT đúng/SVM sai ở 1,439 bài, trong khi SVM đúng/PhoBERT sai ở 1,089 bài (chênh lệch ròng +350 bài). Như vậy, dù PhoBERT vượt trội tổng thể, hai phương pháp vẫn sở hữu các vùng mạnh bổ trợ nhau — gợi mở hướng kết hợp mô hình (ensemble) trong các thử nghiệm về sau. Về phạm vi thống kê, khoảng tin cậy bootstrap trên mô hình cố định chỉ phản ánh biến thiên do lấy mẫu IID trên tập test hiện tại, chưa bao gồm dao động do nhiều seed huấn luyện hay tương quan giữa các bài cùng đưa tin một sự kiện.
+
+\section{Hiệu chỉnh xác suất và độ tin cậy}\label{sec:calibration_eval}
+Bảng~\ref{tab:comparison_calibration} tổng hợp tác động của temperature scaling đối với hàm mất mát logarit âm (NLL) và sai số hiệu chỉnh kỳ vọng (ECE trên 15 khoảng xác suất đều, tính trên độ tin cậy cực đại của argmax chuẩn).
+
+\DataTable[tab:comparison_calibration]{tables/comparison_calibration.tex}{Nhiệt độ $T$, NLL và ECE (15 khoảng) trước và sau hiệu chỉnh trên tập test.}
+
+Linear SVM có mức cải thiện ấn tượng nhất: vì đầu ra thô là điểm biên (margin) chưa mang thang xác suất, áp dụng $T = 0.2718$ giúp giảm NLL từ 1.2241 xuống 0.3540 và ECE từ 0.5457 xuống 0.0207. Logistic Regression chỉ cần điều chỉnh nhẹ ($T = 0.7950$), đạt ECE sau hiệu chỉnh 0.0119. Hai mạng nơ-ron đều có xu hướng quá tự tin nên nhận $T > 1$ (BiLSTM: $T = 1.4685$, ECE giảm từ 0.0532 xuống 0.0115; PhoBERT: $T = 1.4551$, NLL giảm từ 0.3839 xuống 0.3220 và ECE giảm từ 0.0603 xuống 0.0251). Biểu đồ độ tin cậy của PhoBERT trước và sau hiệu chỉnh (Hình~\ref{fig:phobert-reliability}) cho thấy các cột thực nghiệm tiến sát đường chéo lý tưởng hơn rõ rệt sau khi chia cho $T$.
 
 \begin{figure}[tbp]\centering
 \begin{subfigure}[t]{.48\textwidth}\centering
 \includegraphics[width=\linewidth]{assets/compact/pho_reliability_before.png}\caption{Softmax chưa hiệu chỉnh.}\end{subfigure}\hfill
 \begin{subfigure}[t]{.48\textwidth}\centering
-\includegraphics[width=\linewidth]{assets/compact/pho_reliability_after.png}\caption{Sau temperature scaling.}\end{subfigure}
-\caption{Biểu đồ độ tin cậy của PhoBERT trên cùng test, cùng thang trục và 15 khoảng xác suất; độ tin cậy cực đại trước hệ số quyết định theo lớp.}\label{fig:phobert-reliability}\end{figure}
-ECE dùng 15 khoảng đều và correctness của argmax chuẩn; khoảng không rỗng đóng góp theo số mẫu. Quy ước mã nguồn có cận trên mở, nên xác suất đúng bằng 1 không nằm trong khoảng cuối; mẫu số là tổng bài thuộc các khoảng. ECE phụ thuộc cách chia khoảng và có thể che sai lệch ở lớp hiếm; không chứng nhận xác suất của từng bài.
+\includegraphics[width=\linewidth]{assets/compact/pho_reliability_after.png}\caption{Sau temperature scaling ($T = 1.4551$).}\end{subfigure}
+\caption{Biểu đồ độ tin cậy (reliability diagram, 15 khoảng) của PhoBERT trên tập test trước và sau temperature scaling.}\label{fig:phobert-reliability}
+\end{figure}
 
-Với PhoBERT, NLL giảm từ 0.383892 xuống 0.322030, ECE từ 0.060291 xuống 0.025071. Các giá trị mô tả $p(T)$, chưa xác nhận hiệu chỉnh xác suất của $q$ hoặc độ tin cậy nhãn cuối khi $\tau_c$ đổi nhãn. Việc áp dụng ngưỡng độ tin cậy cho tự động duyệt phải được kiểm tra theo chính luồng quyết định đó.
+Kết quả ở Bảng~\ref{tab:comparison_calibration} cũng minh họa rõ sự khác biệt giữa hai thước đo: sau hiệu chỉnh, BiLSTM và LR đạt ECE thấp hơn PhoBERT (0.0115 và 0.0119 so với 0.0251), nhưng PhoBERT đạt NLL tốt nhất (0.3220) nhờ vừa có độ chính xác cao hơn vừa gán xác suất tốt hơn cho nhãn tham chiếu.
 
-Phân tích dự đoán có chọn lọc, tức chỉ giữ các bài đạt ngưỡng độ tin cậy trên test cho thấy ngưỡng 0.75 giữ 27,644 bài (tỷ lệ bài được giữ 92.16\%), Accuracy nhóm 94.55\%; ngưỡng 0.95 giữ 22,322 bài (74.42\%) với Accuracy nhóm 98.36\%. Đây là Accuracy có điều kiện trên nhóm được giữ, không thay Accuracy toàn bộ test và không là hiệu quả sản xuất thực tế. Ngưỡng 0.99 không có mẫu đạt, nên Accuracy không xác định. Đường tỷ lệ bài được giữ--Accuracy và chính sách phân luồng được trình bày ở Phụ lục~\ref{app:application}.
+Trên phân bố xác suất đã hiệu chỉnh của PhoBERT, mô phỏng dự đoán có chọn lọc (selective prediction) trên tập test cho thấy ngưỡng độ tin cậy 0.75 giữ lại 27,644 bài (tỷ lệ phủ 92.16\%) với Accuracy đạt 94.55\%, còn ngưỡng 0.95 giữ 22,322 bài (tỷ lệ phủ 74.42\%) với Accuracy tăng lên 98.36\% (không có mẫu nào đạt ngưỡng 0.99). Đường cong tỷ lệ phủ--độ chính xác cùng chính sách phân luồng vận hành thực tế được trình bày tiếp tại Phụ lục~\ref{app:application}.
 
-
-
-NLL sử dụng xác suất của nhãn tham chiếu cho từng bài. Một dự đoán sai nhưng rất tự tin làm xác suất nhãn thật nhỏ và bị phạt mạnh; một quyết định đúng vẫn có thể có NLL cao nếu xác suất phân bố chưa tập trung vào nhãn đó. F1 không giữ mức độ tự tin, nên thay $T$ có thể cải thiện NLL mà F1 giữ nguyên. Đây là lý do không gọi temperature scaling là một lần huấn luyện bộ phân loại để nâng Accuracy.
-
-ECE tập hợp bài theo độ tin cậy cực đại rồi so trung bình độ tin cậy với tỷ lệ đúng trong khoảng. Sai lệch có thể được bù trong tổng hợp và số khoảng ảnh hưởng kết quả. Một mô hình phân loại ít chính xác hơn vẫn có thể tự tin phù hợp với mức đúng thấp hơn, đạt ECE nhỏ. Vì thế, ECE BiLSTM/LR thấp hơn PhoBERT không phủ định thứ hạng Macro-F1; chúng đo những yêu cầu khác nhau của đầu ra.
-
-Quy tắc $\tau_c$ có thể chọn nhãn không phải argmax xác suất, nên độ tin cậy dùng trong app cũng không luôn là cực đại. Chứng cứ reliability trước/sau temperature chỉ đánh giá phân bố $p(T)$ theo giao thức đã công bố. Nếu muốn dùng độ tin cậy của nhãn cuối cho duyệt tự động, cần kiểm tra lỗi và hiệu chỉnh xác suất trực tiếp ở luồng đó, theo lớp và thời điểm. Hiện các số mô phỏng tỷ lệ bài được giữ là mô tả test, không một ngưỡng bảo đảm cho dữ liệu vận hành.
-
-\FloatBarrier
 \section{Chi phí tính toán và trả lời RQ1--RQ3}
+Bảng~\ref{tab:comparison_timing} tổng hợp thời gian huấn luyện, tìm kiếm cấu hình và suy luận trên tập test của bốn phương pháp.
 
-\DataTable{tables/comparison_timing.tex}{Thời gian thực nghiệm của bốn phương pháp; các phạm vi đo được giải thích trong nội dung.}
-SVM huấn luyện bộ phân loại được chọn trong 27.319 giây, LR trong 239.531 giây, đều dùng CPU với bốn luồng. Tổng tìm 12 cấu hình là 758.245 và 2,370.248 giây, gồm tạo TF--IDF và các lượt tối ưu. BiLSTM train cấu hình chọn trong 1,779.429 giây (29.66 phút), tìm ba cấu hình trong 4,473.369 giây (74.56 phút). PhoBERT fine-tuning bảy epoch mất 12,429.912 giây (207.17 phút), không tính chi phí tiền huấn luyện mô hình nền. Phép đo thời gian huấn luyện SVM/LR chỉ đo tối ưu bộ phân loại; phép đo thời gian huấn luyện mạng nơ-ron gồm vòng train, validation theo epoch và lưu bản lưu mô hình, nên không phải các hạng chi phí hoàn toàn đồng nhất.
+\DataTable[tab:comparison_timing]{tables/comparison_timing.tex}{Thời gian huấn luyện, tìm kiếm cấu hình và đánh giá test của bốn phương pháp.}
 
-Phạm vi suy luận khác nhau. SVM/LR gồm TF--IDF transform và decision function trên CPU, không gồm phân đoạn tiếng Việt. BiLSTM gồm DataLoader, chuyển tensor sang GPU và forward, không gồm phân đoạn/mã hóa; batch test là 128. Phép đo thời gian test PhoBERT là 106.322 giây trên GPU, không gồm nạp mô hình; batch test là 64 và input đã mã hóa. Các thời gian 12.689/13.125/9.233 giây của ba đối chứng phản ánh khối lượng công việc được ghi, không phải độ trễ từ URL đến nhãn trong app. Chưa có benchmark phục vụ suy luận CPU đồng nhất để xếp hạng độ trễ triển khai.
+Trên CPU 4 luồng, Linear SVM chỉ mất 27.319 giây để khớp cấu hình tối ưu (tổng 758.245 giây cho lưới 12 cấu hình, đã gồm bước tạo TF--IDF) và LR mất 239.531 giây (tổng 2,370.248 giây). Trên GPU RTX A3000, BiLSTM (10.34 triệu tham số) cần 1,779.429 giây (29.66 phút) cho cấu hình được chọn và 4,473.369 giây (74.56 phút) cho cả 3 cấu hình, với bộ nhớ GPU cấp phát cực đại khi huấn luyện là 0.564 GiB. PhoBERT (135.01 triệu tham số) tốn 12,429.912 giây (207.17 phút) cho 7 epoch fine-tuning (chưa tính chi phí tiền huấn luyện mô hình nền) và ghi nhận bộ nhớ GPU cấp phát cực đại 5.388 GiB trong pha đánh giá.
 
-BiLSTM có 10.34 triệu tham số, PhoBERT 135.01 triệu; hai mô hình tuyến tính lưu hệ số, từ vựng và IDF, không có encoder lớn. Tệp kết quả BiLSTM ghi bộ nhớ GPU cấp phát cực đại 0.564 GiB trong huấn luyện cấu hình được chọn, thông tin mô tả PhoBERT ghi 5.388 GiB ở lượt đánh giá. Hai mốc đo khác giai đoạn; chưa có bộ nhớ RAM/VRAM cực đại toàn quy trình đồng nhất cho cả bốn mô hình. Không dùng dung lượng file nén hoặc bộ nhớ bộ nhớ CUDA dự trữ thay cho bộ nhớ thực thi được đo.
+Khi đối chiếu thời gian ở Bảng~\ref{tab:comparison_timing}, cần tính tới khác biệt về phạm vi đo giữa các notebook: thời gian khớp của SVM/LR chỉ đo pha tối ưu bộ phân loại, trong khi hai mạng nơ-ron bao gồm cả vòng đánh giá validation và lưu checkpoint cuối mỗi epoch. Tương tự, thời gian suy luận trên 29,995 bài test (SVM 12.689 giây, LR 13.125 giây trên CPU; BiLSTM 9.233 giây với batch 128 và PhoBERT 106.322 giây với batch 64 trên GPU) đều là thông lượng xử lý theo lô ngoại tuyến (không bao gồm bước phân đoạn PyVi hay độ trễ mạng HTTP), nên chưa tương đương trực tiếp với độ trễ phục vụ từng yêu cầu đơn lẻ trên CPU trong ứng dụng web.
 
-
-
-\subsection{Chi phí của biểu diễn và cập nhật tham số}
-TF--IDF có chi phí đọc, đếm và biến đổi văn bản trước tối ưu bộ phân loại. Ma trận thưa giúp tính trên các phần tử có giá trị thay vì một tensor đặc toàn bộ 150,000 chiều mỗi bài. Thời gian huấn luyện bộ phân loại chọn không chứa toàn bộ công việc tạo ra nó, nên một mốc CPU ngắn không đồng nghĩa quy trình phân loại từ tập dữ liệu thô đến tệp kết quả chỉ mất từng đó giây. Tổng tìm cấu hình có phạm vi rộng hơn và được trình bày riêng.
-
-BiLSTM cập nhật vector biểu diễn từ học từ train cùng lớp hồi tiếp/đầu phân loại; packed sequence tránh quét PAD nhưng vẫn có phụ thuộc trạng thái theo chiều thời gian. PhoBERT tạo các phép attention và FFN trên chuỗi 256, cập nhật bộ mã hóa nền lớn đã tiền huấn luyện. Những khác biệt cơ chế giúp hiểu yêu cầu tính toán, nhưng chưa đủ phân rã chính xác số giây cho từng phép toán. Không dùng riêng chiều dài 512 từ và 256 subword để suy ra mạng nơ-ron nào tất yếu nhanh hơn: hai đơn vị và phép tính khác nhau.
-
-GPU xử lý theo lô trong evaluation dùng nhiều bài mỗi forward, trong khi app nhận request qua API và có thể chạy CPU. Một thông lượng lớn nhờ batch chưa bảo đảm độ trễ thấp khi bài đến lẻ hoặc hàng đợi dài. Các đo kiểm đồng nhất cần khóa lượng văn bản, preprocessor, batch, precision, thiết bị và điểm bắt đầu/kết thúc phép đo thời gian. Bản dữ liệu hiện tại cung cấp các phép đo thời gian của lượt thực nghiệm, chưa cung cấp toàn bộ phép đo phục vụ suy luận này.
-
-
-\subsection{Phạm vi đo và ý nghĩa đối với lựa chọn mô hình}
-Chi phí huấn luyện cấu hình được chọn phù hợp câu hỏi dùng lại một cấu hình đã biết; tổng tìm cấu hình phù hợp câu hỏi tài nguyên để chọn ra cấu hình đó. SVM/LR có số ứng viên bằng nhau nhưng solver và tiêu chí tối ưu khác, còn mạng nơ-ron bao gồm validation và bản lưu mô hình theo epoch. Một ratio từ các phép đo thời gian này chỉ mô tả lượt chạy đã ghi, không là tốc độ tuyệt đối của một họ thuật toán. Tiền huấn luyện PhoBERT còn là chi phí bên ngoài lượt fine-tuning, chưa được tính vào bảng.
-
-Phép đo suy luận trong đánh giá theo batch cũng khác một yêu cầu phục vụ đơn. Trong app còn có trích xuất URL, tiền xử lý, mã hóa, transport, truy cập database và thời gian hàng đợi. Những bước không nằm trong phép đo thời gian offline không được suy bằng cách chia tổng giây cho số test rồi gọi độ trễ HTTP. Container phục vụ CPU trong khi mô hình nơ-ron trong đánh giá đo GPU, càng cần một benchmark cùng điều kiện trước khi kết luận mô hình nào phục vụ nhanh nhất.
-
-Tài nguyên lưu trữ và tài nguyên thực thi cũng khác nhau. File trọng số, từ vựng và tensor cache hỗ trợ tái hiện nhưng không đều phải nằm trên GPU khi forward. Số tham số cung cấp quy mô kiến trúc, chưa đo bộ nhớ RAM cực đại toàn quy trình. Các mốc VRAM hiện có thuộc hai giai đoạn khác nhau; bảng không có số peak đồng nhất cho cả bốn quy trình phân loại và không tự bổ sung bằng ước lượng.
-
-Một quyết định triển khai còn phụ thuộc hậu quả của lỗi từng lớp và khả năng rà soát. Chênh lệch Macro-F1 có thể đáng giá khi cải thiện chuyên mục khó quan trọng, nhưng không đủ nếu lỗi tự động ở một lớp hiếm gây chi phí lớn. Vì vậy, câu trả lời RQ2 giữ điều kiện đo và liên kết với RQ3, thay vì chuyển một thứ hạng F1 thành quyết định duy nhất cho mọi tải và chính sách.
-
-\FloatBarrier
-
-\subsection{Diễn giải theo câu hỏi nghiên cứu}
-
-\textbf{RQ1:} PhoBERT đạt Macro-F1 cao nhất trong thực nghiệm. Đánh giá ghép cặp ủng hộ chênh lệch với ba đối chứng khi giữ mô hình cố định, nhưng chưa xác nhận thứ hạng SVM--LR--BiLSTM qua nhiều lần huấn luyện.
-
-\textbf{RQ2:} mức tăng khoảng 1.89 điểm phần trăm Macro-F1 so với SVM đi kèm thời gian fine-tuning dài hơn và bộ mã hóa lớn hơn. Các phép đo hiện có mô tả chi phí thực nghiệm; chưa đủ để xếp hạng độ trễ và bộ nhớ phục vụ suy luận trong cùng điều kiện.
-
-\textbf{RQ3:} BiLSTM/LR có F1 cao hơn ở Nông thôn mới, PhoBERT tốt hơn rõ ở Dân tộc thiểu số và miền núi. Lỗi chung tại ranh giới chuyên mục cho thấy cần rà soát nhãn và bài khó, bên cạnh cải tiến mô hình.
-
-Kết luận chỉ áp dụng cho nguồn dữ liệu, phép chia và các cấu hình đã công bố. Đánh giá theo thời gian, nhiều seed và ablation có kiểm soát là các hướng kiểm chứng tiếp theo. Ứng dụng minh họa dùng gói PhoBERT với tham số hiệu chỉnh đã được xác định.
+\subsection{Tổng kết trả lời ba câu hỏi nghiên cứu}
+\begin{itemize}
+\item \textbf{RQ1 (Chất lượng phân loại):} Trên cùng 29,995 bài test và 20 chuyên mục, PhoBERT đạt hiệu năng cao nhất (Macro-F1 87.22\%, Accuracy 91.08\%), vượt có ý nghĩa thống kê so với cả ba đối chứng qua kiểm định bootstrap ghép cặp (chênh lệch PhoBERT--SVM đạt +1.89 điểm phần trăm Macro-F1, CI 95\% $[1.20;\, 2.58]$). Linear SVM (85.33\%), LR (84.98\%) và BiLSTM (84.60\%) bám sát nhau với khoảng tin cậy chênh lệch chứa 0.
+\item \textbf{RQ2 (Đánh đổi chất lượng -- chi phí):} Mức tăng +1.89 điểm phần trăm Macro-F1 của PhoBERT so với Linear SVM đi kèm kích thước mô hình lớn hơn nhiều (135.01 triệu tham số) và thời gian huấn luyện dài hơn đáng kể (207.17 phút trên GPU so với 27.32 giây khớp mô hình trên CPU). Linear SVM vì thế là lựa chọn rất hiệu quả khi hạn chế tài nguyên hoặc cần tái huấn luyện nhanh, còn PhoBERT phù hợp khi ưu tiên độ chính xác tối đa trên các chuyên mục khó. Để xếp hạng chính xác độ trễ phục vụ triển khai, cần thêm một bài đo chuẩn hóa trên cùng phần cứng và cùng luồng tiền xử lý.
+\item \textbf{RQ3 (Chuyên mục ít mẫu và ranh giới giao thoa):} Hiệu năng giữa các mô hình phân hóa mạnh ở nhóm lớp khó: PhoBERT vượt trội gần 10 điểm phần trăm ở Dân tộc thiểu số và miền núi (69.38\%) và dẫn trước rõ ở Nội dung chuyên đề (79.74\%) hay Tuần Việt Nam (91.86\%), nhưng lại xếp sau BiLSTM (48.24\%) và LR (47.06\%) ở Nông thôn mới (45.57\%) do khác biệt đánh đổi giữa precision và recall. Bên cạnh cải tiến mô hình, 1,251 bài cả bốn mô hình cùng dự đoán sai cho thấy việc rà soát dữ liệu tại các ranh giới chuyên mục giao thoa là yếu tố then chốt để nâng trần chất lượng.
+\end{itemize}

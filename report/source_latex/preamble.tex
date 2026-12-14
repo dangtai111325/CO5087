@@ -2,7 +2,7 @@
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 \setsansfont{Times New Roman}
-\setmonofont{Times New Roman}
+\setmonofont[Scale=0.88]{Consolas}
 \usepackage{amsmath,amssymb,graphicx,booktabs,array,longtable,float,tabularx}
 \usepackage{unicode-math}
 \setmathfont{Cambria Math}
@@ -20,6 +20,11 @@
 \linespread{1.1}
 \emergencystretch=4em
 \raggedbottom
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small CO5087: Phân loại tin tức}
@@ -45,8 +50,9 @@
  note/.style={align=center,font=\footnotesize,text width=35mm}}
 \newcommand{\ReportFigure}[3][.90]{\begin{figure}[tbp]\centering
 \includegraphics[width=#1\linewidth,keepaspectratio]{#2}\caption{#3}\end{figure}}
-\newcommand{\DataTable}[2]{\begin{table}[htbp]\centering\caption{#2}
-\small\setlength{\tabcolsep}{4pt}\input{#1}\end{table}}
+\newcommand{\DataTable}[3][]{\begin{table}[htbp]\centering\caption{#3}%
+\if\relax\detokenize{#1}\relax\else\label{#1}\fi
+\small\setlength{\tabcolsep}{4pt}\input{#2}\end{table}}
 \newcommand{\Evidence}[1]{\begin{tcolorbox}[colback=white,colframe=black,
  boxrule=.5pt,arc=1mm]#1\end{tcolorbox}}
 \setcounter{topnumber}{3}

@@ -37,7 +37,7 @@ Thumbs.db
 /model/checkpoint-*/
 /result/evaluation/article_metadata.parquet
 
-# XeLaTeX build products. The published report is report/CO5087_Report.pdf.
+# XeLaTeX build products. The published report is report/DangNguyenTanTai_2570357_CO5087.pdf.
 /report/source_latex/main.pdf
 /report/source_latex/*.aux
 /report/source_latex/*.bbl
